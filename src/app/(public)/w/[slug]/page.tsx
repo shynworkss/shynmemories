@@ -10,6 +10,7 @@ import { EnvelopeIntro } from "@/components/invitation/EnvelopeIntro";
 import { StoryTimeline } from "@/components/invitation/StoryTimeline";
 import { CelebrationsExperience } from "@/components/events/CelebrationsExperience";
 import { VenueSection } from "@/components/maps/VenueSection";
+import { GuestConciergeSection } from "@/components/invitation/GuestConciergeSection";
 import { RsvpAndBlessingsSection } from "@/components/invitation/RsvpAndBlessingsSection";
 import { FaqAccordion } from "@/components/invitation/FaqAccordion";
 import { ThankYouFooter } from "@/components/invitation/ThankYouFooter";
@@ -145,6 +146,8 @@ export default async function PublicWeddingPage({
         />
 
         <VenueSection venues={wedding.venues} />
+
+        <GuestConciergeSection stayOptions={wedding.stayOptions} />
 
         <RsvpAndBlessingsSection
           weddingSlug={wedding.slug}
