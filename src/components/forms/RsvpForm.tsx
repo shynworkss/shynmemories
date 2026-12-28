@@ -12,6 +12,7 @@ import {
 } from "@/lib/calendar/google";
 import { BotanicalVineDivider } from "@/components/invitation/BotanicalSway";
 import { CoupleMonogramCrest } from "@/components/invitation/EnvelopeIntro";
+import { SectionReveal } from "@/components/invitation/animations/SectionReveal";
 import type { PublicBlessingNote } from "@/components/invitation/BlessingsWall";
 
 interface RsvpServerResponse {
@@ -178,12 +179,12 @@ export function RsvpForm({
   return (
     <section id="rsvp" className="border-b border-[#E7D9C9]/70 bg-[#FAF7F2] py-10 sm:py-16">
       <div className="mx-auto max-w-2xl px-4 sm:px-6">
-        <div className="text-center">
+        <SectionReveal className="text-center">
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-[#81746C]">
             Kindly Respond
           </p>
           <h2
-            className="mt-1 text-4xl font-normal text-[#342522] sm:text-5xl"
+            className="mt-1 pt-1 text-4xl font-normal leading-[1.18] text-[#342522] sm:text-5xl"
             style={{ fontFamily: "var(--font-script)" }}
           >
             RSVP
@@ -193,9 +194,9 @@ export function RsvpForm({
             We would love to celebrate with you. Please let us know if you can join{" "}
             {coupleTitle}.
           </p>
-        </div>
+        </SectionReveal>
 
-        <div className="mt-8 rounded-3xl border border-[#D8C49B] bg-[#FFF9F2] p-6 ring-1 ring-[#D8C49B]/45 ring-offset-4 ring-offset-[#FAF7F2] shadow-xs sm:p-8">
+        <SectionReveal delay={0.08} className="mt-8 rounded-3xl border border-[#D8C49B] bg-[#FFF9F2] p-6 ring-1 ring-[#D8C49B]/45 ring-offset-4 ring-offset-[#FAF7F2] shadow-xs sm:p-8">
           {monogramText ? (
             <div className="mb-5 flex justify-center">
               <CoupleMonogramCrest initials={monogramText} size="sm" />
@@ -526,7 +527,7 @@ export function RsvpForm({
               </button>
             </form>
           )}
-        </div>
+        </SectionReveal>
       </div>
     </section>
   );

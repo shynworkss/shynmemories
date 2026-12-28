@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
 
 interface TimeLeft {
   days: number;
@@ -35,6 +37,7 @@ export function CountdownTimer({
   targetIso: string;
   completedMessage?: string;
 }) {
+  const { shouldAnimate } = useShynMotionPreference();
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
 
   useEffect(() => {
@@ -79,7 +82,22 @@ export function CountdownTimer({
             className="tabular-nums text-xl font-medium leading-none text-[#682536] sm:text-2xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            {cell.value}
+            {shouldAnimate ? (
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={cell.value}
+                  initial={{ opacity: 0.45, y: 3 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -3 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
+                  className="inline-block tabular-nums"
+                >
+                  {cell.value}
+                </motion.span>
+              </AnimatePresence>
+            ) : (
+              cell.value
+            )}
           </div>
           <div className="mt-1 text-[8.5px] font-medium uppercase tracking-[0.18em] text-[#81746C] sm:text-[9.5px]">
             {cell.label}

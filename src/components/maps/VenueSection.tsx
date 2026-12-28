@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { MapPin, Navigation, Copy, Check, Car, Info, Phone } from "lucide-react";
+import { motion } from "motion/react";
 import type { VenueRecord } from "@/types/wedding";
 import {
   buildGoogleMapsDirectionsUrl,
@@ -10,6 +11,9 @@ import {
   formatVenueFullAddress,
 } from "@/lib/maps/directions";
 import { BotanicalVineDivider } from "@/components/invitation/BotanicalSway";
+import { SectionReveal } from "@/components/invitation/animations/SectionReveal";
+import { shynEase, shynViewportOnce } from "@/components/invitation/animations/motion-presets";
+import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
 
 function CopyAddressButton({ address }: { address: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
@@ -51,6 +55,7 @@ function CopyAddressButton({ address }: { address: string }) {
 }
 
 export function VenueSection({ venues }: { venues: VenueRecord[] }) {
+  const { shouldAnimate, level } = useShynMotionPreference();
   if (venues.length === 0) return null;
 
   // Deduplicate venues that share the same street address + city so guests don't see duplicate map cards
@@ -72,18 +77,18 @@ export function VenueSection({ venues }: { venues: VenueRecord[] }) {
   return (
     <section id="venue" className="border-b border-[#E7D9C9]/70 bg-[#FAF7F2] py-10 sm:py-16">
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
-        <div className="mx-auto max-w-2xl text-center">
+        <SectionReveal className="mx-auto max-w-2xl text-center">
           <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#81746C]">
             Plan Your Arrival
           </p>
           <h2
-            className="mt-1 text-4xl font-normal text-[#342522] sm:text-5xl"
+            className="mt-1 pt-1 text-4xl font-normal leading-[1.18] text-[#342522] sm:text-5xl"
             style={{ fontFamily: "var(--font-script)" }}
           >
             Venue &amp; Directions
           </h2>
           <BotanicalVineDivider />
-        </div>
+        </SectionReveal>
 
         <div className="mt-6 space-y-6">
           {uniqueVenues.map((venue) => {
@@ -92,14 +97,32 @@ export function VenueSection({ venues }: { venues: VenueRecord[] }) {
             const embedUrl = buildGoogleMapsEmbedUrl(venue);
 
             return (
-              <article
+              <motion.article
                 key={venue.id}
+                initial={
+                  !shouldAnimate
+                    ? false
+                    : level === "reduced"
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: 18 }
+                }
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={shynViewportOnce}
+                transition={{ duration: 0.55, ease: shynEase }}
                 className="overflow-hidden rounded-3xl border border-[#E7D9C9] bg-[#FFFDF9] shadow-xs"
               >
                 <div className="grid md:grid-cols-12">
                   <div className="p-5 sm:p-7 md:col-span-6">
                     <div className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#B4935A]">
-                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      <motion.span
+                        initial={shouldAnimate ? { scale: 0.9 } : false}
+                        whileInView={shouldAnimate ? { scale: [1, 1.24, 1] } : undefined}
+                        viewport={shynViewportOnce}
+                        transition={{ duration: 0.65, ease: shynEase }}
+                        className="inline-flex"
+                      >
+                        <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      </motion.span>
                       Venue
                     </div>
                     <h3
@@ -213,7 +236,7 @@ export function VenueSection({ venues }: { venues: VenueRecord[] }) {
                     )}
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

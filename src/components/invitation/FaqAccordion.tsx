@@ -2,10 +2,15 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import type { FaqItem } from "@/types/wedding";
 import { BotanicalVineDivider } from "./BotanicalSway";
+import { SectionReveal } from "./animations/SectionReveal";
+import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
+import { shynEase, shynMotion } from "./animations/motion-presets";
 
 export function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
+  const { shouldAnimate } = useShynMotionPreference();
   const [openId, setOpenId] = useState<string | null>(faqs[0]?.id ?? null);
 
   if (faqs.length === 0) return null;
@@ -13,7 +18,7 @@ export function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
   return (
     <section id="faqs" className="border-b border-[#E7D9C9]/70 bg-[#FAF7F2] py-10 sm:py-16">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <div className="text-center">
+        <SectionReveal className="text-center">
           <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#81746C]">
             Helpful Details
           </p>
@@ -24,7 +29,7 @@ export function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
             Frequently Asked Questions
           </h2>
           <BotanicalVineDivider />
-        </div>
+        </SectionReveal>
 
         <div className="mt-7 divide-y divide-[#E7D9C9] rounded-2xl border border-[#E7D9C9] bg-[#FFFDF9]/85">
           {faqs.map((faq) => {
@@ -38,7 +43,7 @@ export function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpenId(isOpen ? null : faq.id)}
-                    className="flex min-h-[56px] w-full items-center justify-between gap-4 py-3 text-left text-base font-medium text-[#342522] hover:text-[#682536]"
+                    className="flex min-h-[56px] w-full items-center justify-between gap-4 py-3 text-left text-base font-medium text-[#342522] transition-colors hover:text-[#682536]"
                   >
                     <span>{faq.question}</span>
                     <ChevronDown
@@ -49,13 +54,25 @@ export function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
                     />
                   </button>
                 </h3>
-                <div
-                  id={panelId}
-                  hidden={!isOpen}
-                  className="pb-4 text-sm leading-relaxed text-[#6E625B]"
-                >
-                  {faq.answer}
-                </div>
+                <AnimatePresence initial={false}>
+                  {isOpen ? (
+                    <motion.div
+                      id={panelId}
+                      initial={shouldAnimate ? { height: 0, opacity: 0 } : false}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={shouldAnimate ? { height: 0, opacity: 0 } : undefined}
+                      transition={{
+                        duration: shouldAnimate ? shynMotion.fast : 0.01,
+                        ease: shynEase,
+                      }}
+                      className="overflow-hidden"
+                    >
+                      <p className="pb-4 text-sm leading-relaxed text-[#6E625B]">
+                        {faq.answer}
+                      </p>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
               </div>
             );
           })}

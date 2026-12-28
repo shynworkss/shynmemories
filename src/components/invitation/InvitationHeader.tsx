@@ -130,7 +130,7 @@ export function InvitationHeader({
         onClick={(e) => {
           if (e.target === drawerRef.current) closeDrawer();
         }}
-        className="m-0 ml-auto h-dvh max-h-none w-[min(21rem,86dvw)] max-w-none border-l border-[#E7D9C9] bg-[#FFF9F2] p-0 text-[#342522] shadow-2xl"
+        className="shyn-drawer-dialog m-0 ml-auto h-dvh max-h-none w-[min(21rem,86dvw)] max-w-none border-l border-[#E7D9C9] bg-[#FFF9F2] p-0 text-[#342522] shadow-2xl"
       >
         <div className="flex h-full flex-col justify-between p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
 
 /**
  * Appears ONLY after the hero CTA row (#hero-actions) has scrolled completely
@@ -9,7 +10,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
  * guaranteeing zero button overlap on screen 1 or at the RSVP form.
  */
 export function MobileQuickJump({ showStory }: { showStory: boolean }) {
-  const prefersReduced = useReducedMotion();
+  const { shouldAnimate } = useShynMotionPreference();
   const [heroPast, setHeroPast] = useState(false);
   const [rsvpInView, setRsvpInView] = useState(false);
 
@@ -53,9 +54,9 @@ export function MobileQuickJump({ showStory }: { showStory: boolean }) {
       {visible ? (
         <motion.nav
           aria-label="Quick section jump"
-          initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+          initial={shouldAnimate ? { opacity: 0, y: 18 } : false}
           animate={{ opacity: 1, y: 0 }}
-          exit={prefersReduced ? undefined : { opacity: 0, y: 18 }}
+          exit={shouldAnimate ? { opacity: 0, y: 18 } : undefined}
           transition={{ duration: 0.22, ease: "easeOut" }}
           className="fixed bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-[#D8C49B] bg-[#FFFDF9]/95 px-2 py-1.5 shadow-md backdrop-blur-sm md:hidden"
           style={{ marginBottom: "env(safe-area-inset-bottom)" }}

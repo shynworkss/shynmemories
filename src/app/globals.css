@@ -285,3 +285,25 @@ dialog::backdrop {
 [data-shyn-skip-intro="true"] [data-shyn-envelope-overlay="true"] {
   display: none !important;
 }
+
+/* Mobile drawer horizontal slide transition respecting reduced motion and Calm Mode */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduced-motion="true"]) .shyn-drawer-dialog {
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease-out,
+      overlay 0.28s allow-discrete,
+      display 0.28s allow-discrete;
+    transform: translateX(100%);
+    opacity: 0;
+  }
+
+  :root:not([data-reduced-motion="true"]) .shyn-drawer-dialog[open] {
+    transform: translateX(0);
+    opacity: 1;
+    @starting-style {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
+}

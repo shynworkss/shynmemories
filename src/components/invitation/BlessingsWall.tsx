@@ -1,8 +1,10 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { MessageSquareHeart } from "lucide-react";
 import { BotanicalVineDivider } from "./BotanicalSway";
+import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
+import { shynEase, shynMotion, shynViewportOnce } from "./animations/motion-presets";
 
 export interface PublicBlessingNote {
   id: string;
@@ -17,7 +19,7 @@ export function BlessingsWall({
   coupleTitle: string;
   blessings: PublicBlessingNote[];
 }) {
-  const prefersReduced = useReducedMotion();
+  const { shouldAnimate, level } = useShynMotionPreference();
   if (blessings.length === 0) return null;
 
   return (
@@ -44,10 +46,20 @@ export function BlessingsWall({
           {blessings.slice(0, 6).map((note, idx) => (
             <motion.blockquote
               key={note.id}
-              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+              initial={
+                !shouldAnimate
+                  ? false
+                  : level === "reduced"
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: 14 }
+              }
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.4, delay: idx * 0.06 }}
+              viewport={shynViewportOnce}
+              transition={{
+                duration: level === "reduced" ? shynMotion.fast : 0.45,
+                delay: level === "reduced" ? 0 : idx * 0.07,
+                ease: shynEase,
+              }}
               className="flex w-[76vw] max-w-[280px] shrink-0 snap-center flex-col justify-between rounded-2xl border border-[#E7D9C9] bg-[#FAF7F2] p-4 sm:w-auto sm:max-w-none"
             >
               <p

@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { Share2, CalendarPlus, Lock } from "lucide-react";
+import { motion } from "motion/react";
 import type { PublicWeddingData } from "@/types/wedding";
 import { buildGoogleCalendarBundleUrl } from "@/lib/calendar/google";
 import { BotanicalVineDivider } from "./BotanicalSway";
 import { CoupleMonogramCrest } from "./EnvelopeIntro";
+import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
+import { shynEase, shynMotion, shynViewportOnce } from "./animations/motion-presets";
 
 export function ThankYouFooter({ wedding }: { wedding: PublicWeddingData }) {
+  const { shouldAnimate, level } = useShynMotionPreference();
   const appUrl =
     typeof window !== "undefined"
       ? window.location.origin
@@ -25,32 +29,58 @@ export function ThankYouFooter({ wedding }: { wedding: PublicWeddingData }) {
   return (
     <footer className="bg-[#FAF7F2] pt-14 pb-12 sm:pt-20">
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-        <div className="mb-4 flex justify-center">
+        <motion.div
+          initial={
+            !shouldAnimate
+              ? false
+              : level === "reduced"
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.92 }
+          }
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={shynViewportOnce}
+          transition={{ duration: shynMotion.standard, ease: shynEase }}
+          className="mb-4 flex justify-center"
+        >
           <CoupleMonogramCrest
             initials={`${wedding.coupleNameOne.trim().charAt(0).toUpperCase() || "S"} & ${wedding.coupleNameTwo.trim().charAt(0).toUpperCase() || "M"}`}
             size="md"
           />
-        </div>
-        <p className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#81746C]">
-          With Love &amp; Gratitude
-        </p>
-        <h2
-          className="mt-2 pt-1 text-4xl font-normal leading-[1.18] text-[#342522] sm:text-5xl"
-          style={{ fontFamily: "var(--font-script)" }}
+        </motion.div>
+
+        <motion.div
+          initial={
+            !shouldAnimate
+              ? false
+              : level === "reduced"
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12 }
+          }
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={shynViewportOnce}
+          transition={{ duration: shynMotion.standard, delay: 0.08, ease: shynEase }}
         >
-          {wedding.displayTitle}
-        </h2>
-        <BotanicalVineDivider />
-        <p className="mx-auto max-w-xl text-sm leading-relaxed text-[#6E625B] sm:text-base">
-          {wedding.closingMessage}
-        </p>
+          <p className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#81746C]">
+            With Love &amp; Gratitude
+          </p>
+          <h2
+            className="mt-2 pt-1 text-4xl font-normal leading-[1.18] text-[#342522] sm:text-5xl"
+            style={{ fontFamily: "var(--font-script)" }}
+          >
+            {wedding.displayTitle}
+          </h2>
+          <BotanicalVineDivider />
+          <p className="mx-auto max-w-xl text-sm leading-relaxed text-[#6E625B] sm:text-base">
+            {wedding.closingMessage}
+          </p>
+        </motion.div>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <a
             href={`https://wa.me/?text=${whatsappText}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#3B4A2F] px-6 py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#FFFDF9] transition-colors hover:bg-[#2C3823]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#3B4A2F] px-6 py-2 text-xs font-medium uppercase tracking-[0.12em] text-[#FFFDF9] transition-transform duration-150 hover:bg-[#2C3823] active:scale-[0.98]"
           >
             <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
             Share Invitation on WhatsApp
