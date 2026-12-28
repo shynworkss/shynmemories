@@ -33,7 +33,7 @@ export default async function DedicatedRsvpPage({
 
   return (
     <div className="min-h-dvh shyn-paper-surface">
-      <GardenAtmosphere />
+      <GardenAtmosphere enabled={wedding.themeConfig.animationIntensity !== "reduced"} />
       <InvitationHeader
         weddingSlug={wedding.slug}
         coupleTitle={wedding.displayTitle}
