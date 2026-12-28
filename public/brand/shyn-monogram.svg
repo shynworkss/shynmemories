@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="SHYN Memories Monogram">
+  <rect width="120" height="120" rx="28" fill="#F8F0E7"/>
+  <rect x="8" y="8" width="104" height="104" rx="22" stroke="#B4935A" stroke-width="1.5" stroke-opacity="0.65"/>
+  <path d="M36 44C36 30.7452 46.7452 20 60 20C73.2548 20 84 30.7452 84 44V90H36V44Z" stroke="#682536" stroke-width="1.75"/>
+  <text x="60" y="66" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-style="italic" fill="#682536">S</text>
+  <circle cx="60" cy="33" r="2.5" fill="#B4935A"/>
+</svg>

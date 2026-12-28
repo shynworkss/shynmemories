@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 520" fill="none" role="img" aria-label="Watercolor floral arch with illustrated bride and groom">
+  <defs>
+    <linearGradient id="archBg" x1="210" y1="20" x2="210" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF9F2"/>
+      <stop offset="65%" stop-color="#F6E8DA"/>
+      <stop offset="100%" stop-color="#EEDCC8"/>
+    </linearGradient>
+    <radialGradient id="warmGlow" cx="50%" cy="38%" r="52%">
+      <stop offset="0%" stop-color="#FFF6E2" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#F6E8DA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sherwani" x1="168" y1="230" x2="188" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3E5D3"/>
+      <stop offset="100%" stop-color="#DEC6AE"/>
+    </linearGradient>
+    <linearGradient id="lehenga" x1="236" y1="250" x2="258" y2="452" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A4352"/>
+      <stop offset="55%" stop-color="#682536"/>
+      <stop offset="100%" stop-color="#4B1926"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft ivory arch backdrop -->
+  <path d="M36 214C36 112.38 113.9 30 210 30C306.1 30 384 112.38 384 214V488H36V214Z" fill="url(#archBg)" stroke="#D8C49B" stroke-width="1.5"/>
+  <path d="M52 218C52 124.11 122.74 48 210 48C297.26 48 368 124.11 368 218V472H52V218Z" fill="url(#warmGlow)" stroke="#B4935A" stroke-opacity="0.4" stroke-dasharray="3 5"/>
+
+  <!-- Botanical watercolor foliage on top-left & top-right of arch -->
+  <g opacity="0.88">
+    <ellipse cx="96" cy="108" rx="34" ry="14" transform="rotate(-34 96 108)" fill="#87927A" fill-opacity="0.38"/>
+    <ellipse cx="122" cy="82" rx="28" ry="11" transform="rotate(-18 122 82)" fill="#87927A" fill-opacity="0.32"/>
+    <ellipse cx="78" cy="142" rx="26" ry="10" transform="rotate(-55 78 142)" fill="#87927A" fill-opacity="0.3"/>
+    <circle cx="110" cy="96" r="22" fill="#E3B6A9" fill-opacity="0.65"/>
+    <circle cx="110" cy="96" r="12" fill="#C97E78" fill-opacity="0.55"/>
+    <circle cx="144" cy="70" r="16" fill="#F2D2B6" fill-opacity="0.85"/>
+    <circle cx="84" cy="126" r="14" fill="#D8C49B" fill-opacity="0.7"/>
+
+    <ellipse cx="324" cy="108" rx="34" ry="14" transform="rotate(34 324 108)" fill="#87927A" fill-opacity="0.38"/>
+    <ellipse cx="298" cy="82" rx="28" ry="11" transform="rotate(18 298 82)" fill="#87927A" fill-opacity="0.32"/>
+    <ellipse cx="342" cy="142" rx="26" ry="10" transform="rotate(55 342 142)" fill="#87927A" fill-opacity="0.3"/>
+    <circle cx="310" cy="96" r="22" fill="#E3B6A9" fill-opacity="0.65"/>
+    <circle cx="310" cy="96" r="12" fill="#C97E78" fill-opacity="0.55"/>
+    <circle cx="276" cy="70" r="16" fill="#F2D2B6" fill-opacity="0.85"/>
+    <circle cx="336" cy="126" r="14" fill="#D8C49B" fill-opacity="0.7"/>
+  </g>
+
+  <!-- Hanging marigold / jasmine garlands -->
+  <path d="M128 96C155 138 265 138 292 96" stroke="#B4935A" stroke-width="1.2" stroke-opacity="0.55"/>
+  <circle cx="164" cy="119" r="4" fill="#D49B2A" fill-opacity="0.65"/>
+  <circle cx="210" cy="127" r="4.5" fill="#D49B2A" fill-opacity="0.7"/>
+  <circle cx="256" cy="119" r="4" fill="#D49B2A" fill-opacity="0.65"/>
+
+  <!-- Groom silhouette (hand-painted aesthetic) -->
+  <g>
+    <circle cx="176" cy="216" r="16" fill="#C9997D"/>
+    <path d="M162 212C163 200 187 198 190 212C184 207 169 207 162 212Z" fill="#342522"/>
+    <path d="M150 250C153 237 164 233 176 233C188 233 199 238 202 252L208 358H146L150 250Z" fill="url(#sherwani)" stroke="#B4935A" stroke-width="1"/>
+    <path d="M176 236V358" stroke="#B4935A" stroke-opacity="0.5" stroke-width="1"/>
+    <path d="M158 358L156 446H172L176 364L181 446H197L195 358Z" fill="#EFE0CE"/>
+    <!-- Stole -->
+    <path d="M162 238C171 268 188 286 200 322" stroke="#682536" stroke-width="4" stroke-linecap="round" stroke-opacity="0.75"/>
+  </g>
+
+  <!-- Bride silhouette -->
+  <g>
+    <circle cx="242" cy="230" r="15" fill="#CFA084"/>
+    <path d="M227 228C228 214 252 212 257 228C253 240 249 252 248 264C239 254 231 241 227 228Z" fill="#342522"/>
+    <!-- Dupatta / veil -->
+    <path d="M242 214C268 220 282 260 285 335C274 330 264 318 258 298" fill="#D8C49B" fill-opacity="0.45" stroke="#B4935A" stroke-width="0.9"/>
+    <!-- Blouse + Lehenga skirt -->
+    <path d="M224 256C228 247 254 247 258 256L255 288H227L224 256Z" fill="#7F3042"/>
+    <path d="M227 288L204 446C229 453 263 453 288 446L255 288H227Z" fill="url(#lehenga)" stroke="#B4935A" stroke-width="1"/>
+    <!-- Gold border hem -->
+    <path d="M206 436C231 443 261 443 286 436" stroke="#D8C49B" stroke-width="2.5" stroke-opacity="0.8"/>
+    <!-- Joined hands & varmala accent -->
+    <path d="M198 282C206 286 218 286 226 282" stroke="#C9997D" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Ground botanical wash -->
+  <ellipse cx="210" cy="454" rx="110" ry="12" fill="#87927A" fill-opacity="0.22"/>
+  <circle cx="110" cy="450" r="10" fill="#E3B6A9" fill-opacity="0.6"/>
+  <circle cx="128" cy="458" r="8" fill="#D49B2A" fill-opacity="0.45"/>
+  <circle cx="305" cy="452" r="10" fill="#E3B6A9" fill-opacity="0.6"/>
+  <circle cx="288" cy="460" r="7" fill="#87927A" fill-opacity="0.4"/>
+</svg>

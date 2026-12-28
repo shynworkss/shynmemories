@@ -1,0 +1,6 @@
+import { isSupabaseAdminConfigured } from "@/lib/supabase/config";
+import { LoginCard } from "@/components/studio/LoginCard";
+
+export default function ClientLoginPage() {
+  return <LoginCard portal="client" isSupabaseConfigured={isSupabaseAdminConfigured()} />;
+}

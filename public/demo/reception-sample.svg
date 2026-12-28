@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none" role="img" aria-label="Sample illustration for Reception evening candlelit celebration">
+  <rect width="640" height="480" fill="#F7ECEB"/>
+  <rect x="20" y="20" width="600" height="440" rx="18" fill="#FFF8F5" stroke="#B87B77" stroke-opacity="0.5" stroke-width="1.5"/>
+  <!-- Candlelit chandelier & glasses -->
+  <circle cx="320" cy="180" r="110" fill="#F3D9D4" fill-opacity="0.5"/>
+  <circle cx="240" cy="130" r="6" fill="#D49B2A"/>
+  <circle cx="320" cy="106" r="8" fill="#D49B2A"/>
+  <circle cx="400" cy="130" r="6" fill="#D49B2A"/>
+  <circle cx="280" cy="150" r="4" fill="#B4935A"/>
+  <circle cx="360" cy="150" r="4" fill="#B4935A"/>
+  <path d="M276 218H308L298 264H286L276 218Z" stroke="#682536" stroke-width="1.8" fill="#EBD7BF" fill-opacity="0.5"/>
+  <line x1="292" y1="264" x2="292" y2="306" stroke="#682536" stroke-width="1.8"/>
+  <line x1="278" y1="306" x2="306" y2="306" stroke="#682536" stroke-width="1.8"/>
+  <path d="M332 218H364L354 264H342L332 218Z" stroke="#682536" stroke-width="1.8" fill="#EBD7BF" fill-opacity="0.5"/>
+  <line x1="348" y1="264" x2="348" y2="306" stroke="#682536" stroke-width="1.8"/>
+  <line x1="334" y1="306" x2="362" y2="306" stroke="#682536" stroke-width="1.8"/>
+  <text x="320" y="405" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#682536">Evening Reception</text>
+  <text x="320" y="432" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#81746C" letter-spacing="2">DEMO SAMPLE VISUAL</text>
+</svg>
