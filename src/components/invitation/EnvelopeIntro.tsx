@@ -89,9 +89,6 @@ export function EnvelopeIntro({
       // Ignore storage access errors cleanly
     }
     setPhase("done");
-    window.setTimeout(() => {
-      document.getElementById("main-invitation")?.focus({ preventScroll: true });
-    }, 60);
   }, [storageKey]);
 
   // Sync repeat-visit session state cleanly on mount without triggering SSR hydration mismatch
@@ -157,7 +154,11 @@ export function EnvelopeIntro({
   const isOpening = phase === "opening";
 
   return (
-    <AnimatePresence>
+    <AnimatePresence
+      onExitComplete={() => {
+        document.getElementById("main-invitation")?.focus({ preventScroll: true });
+      }}
+    >
       {phase !== "done" ? (
         <motion.div
           role="dialog"
@@ -263,10 +264,10 @@ export function EnvelopeIntro({
                 </motion.div>
               </motion.div>
 
-              {/* Layer 3: Front paper pocket with crisp V-fold seams hiding bottom of card */}
+              {/* Layer 3: Front paper pocket with crisp V-fold seams hiding bottom of card (open top edge — no top border) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-2xl border border-[#D8C49B]/80"
+                className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-b-2xl border-x border-b border-[#D8C49B]/80"
               >
                 <svg
                   viewBox="0 0 400 250"
@@ -349,9 +350,7 @@ export function EnvelopeIntro({
                     ease: shynEase,
                   }}
                   aria-label={`Open wedding invitation for ${coupleTitle}`}
-                  className={`pointer-events-auto relative flex h-20 w-20 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-[#7F2E42] via-[#682536] to-[#4A1825] text-[#FAF2E8] shadow-[0_10px_24px_rgba(75,25,38,0.38)] ring-4 ring-[#D8C49B]/55 transition-shadow hover:ring-[#B4935A] ${
-                    allowContinuous && !isOpening ? "shyn-seal-shimmer" : ""
-                  }`}
+                  className="pointer-events-auto relative flex h-20 w-20 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-[#7F2E42] via-[#682536] to-[#4A1825] text-[#FAF2E8] shadow-[0_10px_24px_rgba(75,25,38,0.38)] ring-4 ring-[#D8C49B]/55 transition-shadow hover:ring-[#B4935A]"
                 >
                   {/* Gold sparkle halo during release */}
                   {isOpening && shouldAnimate ? (
@@ -366,7 +365,9 @@ export function EnvelopeIntro({
 
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-1.5 rounded-full border border-[#D8C49B]/40"
+                    className={`pointer-events-none absolute inset-1.5 rounded-full border border-[#D8C49B]/45 ${
+                      allowContinuous && !isOpening ? "shyn-seal-shimmer" : ""
+                    }`}
                   />
                   <span
                     className="relative text-base font-semibold tracking-[0.12em]"
