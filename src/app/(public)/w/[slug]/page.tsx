@@ -108,7 +108,7 @@ export default async function PublicWeddingPage({
 
   return (
     <div className="min-h-dvh shyn-paper-surface pb-16 md:pb-0">
-      <GardenAtmosphere />
+      <GardenAtmosphere enabled={wedding.themeConfig.animationIntensity !== "reduced"} />
       <EnvelopeIntro
         weddingSlug={wedding.slug}
         coupleTitle={wedding.displayTitle}
