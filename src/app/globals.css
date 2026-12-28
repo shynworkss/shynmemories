@@ -227,3 +227,115 @@ dialog::backdrop {
   animation: none !important;
   transition: none !important;
 }
+
+
+/* SHYN Memories — soft garden atmosphere. Decorative only; no layout reflow. */
+.shyn-garden-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: strict;
+  opacity: .82;
+}
+.shyn-garden-atmosphere__butterflies,
+.shyn-garden-atmosphere__leaves,
+.shyn-garden-atmosphere__petals {
+  position: absolute;
+  inset: 0;
+}
+.shyn-butterfly {
+  position: absolute;
+  display: block;
+  width: 24px;
+  height: 20px;
+  opacity: 0;
+  filter: drop-shadow(0 1px 2px rgb(70 44 36 / .08));
+  animation: shyn-butterfly-drift 24s ease-in-out infinite;
+}
+.shyn-butterfly svg { display: block; width: 100%; height: 100%; }
+.shyn-butterfly__wings {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: shyn-wing-flutter 0.72s ease-in-out infinite alternate;
+}
+.shyn-butterfly--one { top: 18%; left: -5%; animation-duration: 27s; animation-delay: -5s; }
+.shyn-butterfly--two { top: 54%; left: -7%; width: 20px; animation-duration: 32s; animation-delay: -19s; }
+.shyn-butterfly--three { top: 34%; left: -6%; width: 27px; animation-duration: 29s; animation-delay: -12s; }
+.shyn-butterfly--four { top: 75%; left: -5%; width: 18px; animation-duration: 35s; animation-delay: -26s; }
+.shyn-butterfly--five { top: 8%; left: -6%; width: 19px; animation-duration: 31s; animation-delay: -16s; }
+
+.shyn-falling-leaf {
+  position: absolute;
+  top: -48px;
+  display: block;
+  width: 15px;
+  height: 23px;
+  opacity: 0;
+  animation: shyn-leaf-fall 19s linear infinite;
+}
+.shyn-falling-leaf svg { width: 100%; height: 100%; display: block; }
+.shyn-falling-leaf--one { left: 12%; animation-delay: -13s; animation-duration: 23s; }
+.shyn-falling-leaf--two { left: 31%; width: 12px; animation-delay: -5s; animation-duration: 26s; }
+.shyn-falling-leaf--three { left: 57%; animation-delay: -19s; animation-duration: 21s; }
+.shyn-falling-leaf--four { left: 74%; width: 13px; animation-delay: -9s; animation-duration: 25s; }
+.shyn-falling-leaf--five { left: 89%; animation-delay: -16s; animation-duration: 27s; }
+.shyn-falling-leaf--six { left: 43%; width: 10px; animation-delay: -22s; animation-duration: 29s; }
+
+.shyn-floating-petal {
+  position: absolute;
+  top: -24px;
+  display: block;
+  width: 8px;
+  height: 12px;
+  border-radius: 90% 10% 90% 10%;
+  background: rgb(212 166 157 / .68);
+  opacity: 0;
+  animation: shyn-petal-fall 22s ease-in-out infinite;
+}
+.shyn-floating-petal--one { left: 22%; animation-delay: -11s; }
+.shyn-floating-petal--two { left: 48%; animation-delay: -4s; animation-duration: 25s; }
+.shyn-floating-petal--three { left: 68%; animation-delay: -18s; animation-duration: 24s; }
+.shyn-floating-petal--four { left: 94%; animation-delay: -8s; animation-duration: 27s; }
+
+@keyframes shyn-butterfly-drift {
+  0% { transform: translate3d(0, 0, 0) rotate(-8deg); opacity: 0; }
+  8% { opacity: .64; }
+  28% { transform: translate3d(28vw, -7vh, 0) rotate(7deg); }
+  52% { transform: translate3d(54vw, 4vh, 0) rotate(-5deg); opacity: .58; }
+  76% { transform: translate3d(79vw, -6vh, 0) rotate(9deg); }
+  92% { opacity: .55; }
+  100% { transform: translate3d(112vw, 2vh, 0) rotate(-6deg); opacity: 0; }
+}
+@keyframes shyn-wing-flutter {
+  from { transform: scaleX(.34) rotateY(0deg); }
+  to { transform: scaleX(1) rotateY(12deg); }
+}
+@keyframes shyn-leaf-fall {
+  0% { transform: translate3d(0, -5vh, 0) rotate(-20deg); opacity: 0; }
+  10% { opacity: .42; }
+  48% { transform: translate3d(6vw, 48vh, 0) rotate(150deg); opacity: .38; }
+  88% { opacity: .32; }
+  100% { transform: translate3d(-4vw, 112vh, 0) rotate(330deg); opacity: 0; }
+}
+@keyframes shyn-petal-fall {
+  0% { transform: translate3d(0, -4vh, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: .42; }
+  55% { transform: translate3d(-5vw, 54vh, 0) rotate(210deg); opacity: .36; }
+  100% { transform: translate3d(5vw, 112vh, 0) rotate(440deg); opacity: 0; }
+}
+@media (max-width: 640px) {
+  .shyn-garden-atmosphere { opacity: .66; }
+  .shyn-butterfly { width: 17px; height: 15px; }
+  .shyn-butterfly--three { width: 20px; }
+  .shyn-butterfly--four, .shyn-butterfly--five { width: 15px; }
+  .shyn-falling-leaf { width: 11px; height: 17px; }
+  .shyn-floating-petal { width: 6px; height: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shyn-garden-atmosphere { display: none !important; }
+}
+[data-reduced-motion="true"] .shyn-garden-atmosphere { display: none !important; }
+

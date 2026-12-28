@@ -834,7 +834,7 @@ export const DEMO_INITIAL_RSVPS: RsvpRecord[] = [
     ],
     message:
       "Counting down the days to celebrate with you both under the Bengaluru sky! Wishing you endless laughter and warmth.",
-    isPublicBlessing: true,
+    isPublicBlessing: false,
     consentAt: "2026-10-12T09:00:00Z",
     createdAt: "2026-10-12T09:00:00Z",
     updatedAt: "2026-10-12T09:00:00Z",
@@ -854,7 +854,7 @@ export const DEMO_INITIAL_RSVPS: RsvpRecord[] = [
     ],
     message:
       "Our hearts are so full seeing Riya and Sanu begin this beautiful chapter together. Cannot wait for the Haldi & Muhurtham!",
-    isPublicBlessing: true,
+    isPublicBlessing: false,
     consentAt: "2026-10-14T11:20:00Z",
     createdAt: "2026-10-14T11:20:00Z",
     updatedAt: "2026-10-14T11:20:00Z",
@@ -872,7 +872,7 @@ export const DEMO_INITIAL_RSVPS: RsvpRecord[] = [
     ],
     message:
       "From Indiranagar filter coffee mornings to The Leela Palace — what a journey. Save the first dance at the reception!",
-    isPublicBlessing: true,
+    isPublicBlessing: false,
     consentAt: "2026-10-16T15:10:00Z",
     createdAt: "2026-10-16T15:10:00Z",
     updatedAt: "2026-10-16T15:10:00Z",

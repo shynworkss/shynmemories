@@ -17,6 +17,7 @@ import type { PublicBlessingNote } from "@/components/invitation/BlessingsWall";
 interface RsvpServerResponse {
   ok: boolean;
   updatedExisting?: boolean;
+  rsvpId?: string;
   emailSent?: boolean;
   message?: string;
   error?: string;
@@ -37,7 +38,7 @@ export function RsvpForm({
   events: WeddingEvent[];
   initialGuestName?: string | null;
   monogramText?: string;
-  onSuccess?: (note: PublicBlessingNote) => void;
+  onSuccess?: (note: PublicBlessingNote | null, rsvpId?: string) => void;
 }) {
   const [serverResult, setServerResult] = useState<RsvpServerResponse | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -73,7 +74,7 @@ export function RsvpForm({
       guestCount: 1,
       attendingEventIds: events.map((e) => e.id),
       message: "",
-      isPublicBlessing: true,
+      isPublicBlessing: false,
       consentAccepted: true,
       website: "",
     },
@@ -138,15 +139,17 @@ export function RsvpForm({
       }
 
       const trimmedNote = values.message?.trim();
-      if (trimmedNote && values.isPublicBlessing && onSuccess) {
-        onSuccess({
-          id:
-            typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-              ? crypto.randomUUID()
-              : `note-${values.guestName.length}-${trimmedNote.length}`,
-          guestName: values.guestName.trim(),
-          message: trimmedNote,
-        });
+      if (onSuccess) {
+        onSuccess(
+          trimmedNote && values.isPublicBlessing
+            ? {
+                id: data.rsvpId || `note-${values.guestName.length}-${trimmedNote.length}`,
+                guestName: values.guestName.trim(),
+                message: trimmedNote,
+              }
+            : null,
+          data.rsvpId
+        );
       }
     } catch {
       gcalPopup?.close();
@@ -458,31 +461,30 @@ export function RsvpForm({
                 </fieldset>
               ) : null}
 
-              {rsvpConfig.collectDietaryNotes ? (
-                <div>
-                  <label
-                    htmlFor="rsvp-message"
-                    className="block text-sm font-medium text-[#342522]"
-                  >
-                    Blessings or Dietary Notes (Optional)
-                  </label>
-                  <textarea
-                    id="rsvp-message"
-                    rows={3}
-                    placeholder="Share a warm note for the couple or any dietary preferences..."
-                    {...register("message")}
-                    className="mt-1.5 w-full rounded-xl border border-[#D8C49B] bg-white px-4 py-2.5 text-base text-[#342522] placeholder:text-[#81746C]/70"
+              <div>
+                <label
+                  htmlFor="rsvp-message"
+                  className="block text-sm font-medium text-[#342522]"
+                >
+                  A note for the couple (Optional)
+                </label>
+                <textarea
+                  id="rsvp-message"
+                  rows={4}
+                  maxLength={800}
+                  placeholder="Leave a wish, a message, or anything you would like the couple to know..."
+                  {...register("message")}
+                  className="mt-1.5 w-full rounded-xl border border-[#D8C49B] bg-white px-4 py-2.5 text-base text-[#342522] placeholder:text-[#81746C]/70"
+                />
+                <label className="mt-2 flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-[#6E625B]">
+                  <input
+                    type="checkbox"
+                    {...register("isPublicBlessing")}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#682536]"
                   />
-                  <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs text-[#6E625B]">
-                    <input
-                      type="checkbox"
-                      {...register("isPublicBlessing")}
-                      className="h-4 w-4 shrink-0 accent-[#682536]"
-                    />
-                    <span>Share my wish on the couple&apos;s public Blessings Wall</span>
-                  </label>
-                </div>
-              ) : null}
+                  <span>Allow the couple to display my note in the guest wishes section. This is optional.</span>
+                </label>
+              </div>
 
               <div className="rounded-xl border border-[#E7D9C9] bg-[#F8F0E7]/70 p-4">
                 <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-[#342522]">

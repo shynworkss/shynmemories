@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { CalendarPlus, MapPin, Camera } from "lucide-react";
+import { CalendarPlus, MapPin } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { ScheduleItem, WeddingEvent } from "@/types/wedding";
 import { buildGoogleCalendarBundleUrl, buildGoogleCalendarEventUrl } from "@/lib/calendar/google";
@@ -48,13 +47,11 @@ export function CelebrationsExperience({
   events,
   scheduleItems,
   weddingSlug,
-  memoriesEnabled,
   timezone,
 }: {
   events: WeddingEvent[];
   scheduleItems: ScheduleItem[];
   weddingSlug: string;
-  memoriesEnabled: boolean;
   timezone: string;
 }) {
   const prefersReduced = useReducedMotion();
@@ -294,15 +291,6 @@ export function CelebrationsExperience({
                         <CalendarPlus className="h-3 w-3" aria-hidden="true" />
                         Google Calendar
                       </a>
-                      {memoriesEnabled && event.hasPublishedGallery ? (
-                        <Link
-                          href={`/w/${weddingSlug}/memories/${event.slug}`}
-                          className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-[#3B4A2F] px-3 py-1 text-[11px] font-medium text-[#FFFDF9] hover:bg-[#2C3823]"
-                        >
-                          <Camera className="h-3 w-3" aria-hidden="true" />
-                          Photos
-                        </Link>
-                      ) : null}
                     </div>
                   </div>
                 </motion.div>

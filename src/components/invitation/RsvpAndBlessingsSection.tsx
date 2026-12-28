@@ -24,13 +24,16 @@ export function RsvpAndBlessingsSection({
 }) {
   const [blessings, setBlessings] = useState<PublicBlessingNote[]>(initialBlessings);
 
-  const handleRsvpSuccess = (newNote: PublicBlessingNote) => {
-    setBlessings((prev) => [newNote, ...prev]);
+  const handleRsvpSuccess = (newNote: PublicBlessingNote | null, rsvpId?: string) => {
+    setBlessings((prev) =>
+      newNote
+        ? [newNote, ...prev.filter((note) => note.id !== newNote.id)]
+        : prev.filter((note) => note.id !== rsvpId)
+    );
   };
 
   return (
     <>
-      <BlessingsWall coupleTitle={coupleTitle} blessings={blessings} />
       <RsvpForm
         weddingSlug={weddingSlug}
         coupleTitle={coupleTitle}
@@ -40,6 +43,7 @@ export function RsvpAndBlessingsSection({
         monogramText={monogramText}
         onSuccess={handleRsvpSuccess}
       />
+      <BlessingsWall coupleTitle={coupleTitle} blessings={blessings} />
     </>
   );
 }
