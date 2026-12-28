@@ -24,7 +24,7 @@ export const rsvpSubmissionSchema = z.object({
   guestCount: z.coerce.number().int().min(1).max(20).default(1),
   attendingEventIds: z.array(z.string().min(1)).max(25).default([]),
   message: z.string().trim().max(800).optional().or(z.literal("")),
-  isPublicBlessing: z.boolean().default(true),
+  isPublicBlessing: z.boolean().default(false),
   consentAccepted: z.literal(true, {
     error: "Please confirm you consent to sharing your RSVP with the couple and SHYN.",
   }),
