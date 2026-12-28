@@ -17,6 +17,7 @@ import type { PublicBlessingNote } from "@/components/invitation/BlessingsWall";
 interface RsvpServerResponse {
   ok: boolean;
   updatedExisting?: boolean;
+  rsvpId?: string;
   emailSent?: boolean;
   message?: string;
   error?: string;
@@ -37,7 +38,7 @@ export function RsvpForm({
   events: WeddingEvent[];
   initialGuestName?: string | null;
   monogramText?: string;
-  onSuccess?: (note: PublicBlessingNote) => void;
+  onSuccess?: (note: PublicBlessingNote | null, rsvpId?: string) => void;
 }) {
   const [serverResult, setServerResult] = useState<RsvpServerResponse | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -138,15 +139,17 @@ export function RsvpForm({
       }
 
       const trimmedNote = values.message?.trim();
-      if (trimmedNote && values.isPublicBlessing && onSuccess) {
-        onSuccess({
-          id:
-            typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-              ? crypto.randomUUID()
-              : `note-${values.guestName.length}-${trimmedNote.length}`,
-          guestName: values.guestName.trim(),
-          message: trimmedNote,
-        });
+      if (onSuccess) {
+        onSuccess(
+          trimmedNote && values.isPublicBlessing
+            ? {
+                id: data.rsvpId || `note-${values.guestName.length}-${trimmedNote.length}`,
+                guestName: values.guestName.trim(),
+                message: trimmedNote,
+              }
+            : null,
+          data.rsvpId
+        );
       }
     } catch {
       gcalPopup?.close();
