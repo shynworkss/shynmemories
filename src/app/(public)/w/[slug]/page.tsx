@@ -10,13 +10,12 @@ import { EnvelopeIntro } from "@/components/invitation/EnvelopeIntro";
 import { StoryTimeline } from "@/components/invitation/StoryTimeline";
 import { CelebrationsExperience } from "@/components/events/CelebrationsExperience";
 import { VenueSection } from "@/components/maps/VenueSection";
-import { GuestConciergeSection } from "@/components/invitation/GuestConciergeSection";
-import { GalleryPreview } from "@/components/invitation/GalleryPreview";
 import { RsvpAndBlessingsSection } from "@/components/invitation/RsvpAndBlessingsSection";
 import { FaqAccordion } from "@/components/invitation/FaqAccordion";
 import { ThankYouFooter } from "@/components/invitation/ThankYouFooter";
 import { ScrollProgressRibbon } from "@/components/invitation/BotanicalSway";
 import { MobileQuickJump } from "@/components/invitation/MobileQuickJump";
+import { GardenAtmosphere } from "@/components/invitation/GardenAtmosphere";
 
 export async function generateMetadata({
   params,
@@ -109,6 +108,7 @@ export default async function PublicWeddingPage({
 
   return (
     <div className="min-h-dvh shyn-paper-surface pb-16 md:pb-0">
+      <GardenAtmosphere />
       <EnvelopeIntro
         weddingSlug={wedding.slug}
         coupleTitle={wedding.displayTitle}
@@ -120,7 +120,6 @@ export default async function PublicWeddingPage({
       <InvitationHeader
         weddingSlug={wedding.slug}
         coupleTitle={wedding.displayTitle}
-        memoriesEnabled={wedding.memoriesEnabled}
         showStory={showStory}
         hasSchedule={hasSchedule}
         hasFaqs={hasFaqs}
@@ -142,25 +141,10 @@ export default async function PublicWeddingPage({
           events={wedding.events}
           scheduleItems={wedding.scheduleItems}
           weddingSlug={wedding.slug}
-          memoriesEnabled={wedding.memoriesEnabled}
           timezone={wedding.timezone}
         />
 
         <VenueSection venues={wedding.venues} />
-
-        <GuestConciergeSection
-          stayOptions={wedding.stayOptions}
-          conciergeServices={wedding.conciergeServices}
-        />
-
-        {wedding.themeConfig.showGalleryPreview ? (
-          <GalleryPreview
-            weddingSlug={wedding.slug}
-            coupleTitle={wedding.displayTitle}
-            memoriesEnabled={wedding.memoriesEnabled}
-            previewItems={wedding.galleryPreviewItems}
-          />
-        ) : null}
 
         <RsvpAndBlessingsSection
           weddingSlug={wedding.slug}
