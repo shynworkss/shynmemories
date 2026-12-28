@@ -66,13 +66,6 @@ export function ThankYouFooter({ wedding }: { wedding: PublicWeddingData }) {
             Add to Google Calendar
           </a>
 
-          <a
-            href={`/api/calendar/${wedding.slug}`}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D8C49B] bg-[#FFFDF9] px-5 py-2 text-xs font-medium text-[#342522] transition-colors hover:border-[#B4935A]"
-          >
-            Save Dates (.ics)
-          </a>
-
           {wedding.memoriesEnabled ? (
             <Link
               href={`/w/${wedding.slug}/memories`}

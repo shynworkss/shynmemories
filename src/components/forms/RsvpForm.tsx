@@ -227,7 +227,7 @@ export function RsvpForm({
                     Save Your Celebrations
                   </p>
                   <p className="mt-1 text-xs text-[#6E625B]">
-                    Add the celebrations you confirmed straight to Google Calendar or download a calendar file.
+                    Add the celebrations you confirmed straight to your Google Calendar.
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <a
@@ -241,14 +241,6 @@ export function RsvpForm({
                     >
                       <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                       Add to Google Calendar
-                    </a>
-                    <a
-                      href={`/api/calendar/${weddingSlug}?eventIds=${encodeURIComponent(
-                        confirmedEvents.map((e) => e.id).join(",")
-                      )}`}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#D8C49B] bg-[#FFFDF9] px-4 py-1.5 text-xs font-medium text-[#342522] hover:border-[#682536]"
-                    >
-                      Download .ics
                     </a>
                   </div>
                   {confirmedEvents.length > 1 ? (

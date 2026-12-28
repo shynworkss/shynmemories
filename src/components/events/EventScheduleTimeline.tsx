@@ -43,9 +43,33 @@ export function EventScheduleTimeline({
 }) {
   if (scheduleItems.length === 0) return null;
 
+  const sortedItems = [...scheduleItems].sort(
+    (a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()
+  );
+  const firstStart = new Date(sortedItems[0].startsAt)
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}Z$/, "Z");
+  const lastEnd = new Date(
+    sortedItems[sortedItems.length - 1].endsAt ||
+      new Date(sortedItems[sortedItems.length - 1].startsAt).getTime() + 3 * 3600 * 1000
+  )
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}Z$/, "Z");
+  const googleCalHref = `https://calendar.google.com/calendar/render?${new URLSearchParams({
+    action: "TEMPLATE",
+    text: `${weddingSlug
+      .split("-")
+      .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+      .join(" & ")} — Wedding Celebrations`,
+    dates: `${firstStart}/${lastEnd}`,
+    details: sortedItems.map((i) => `• ${i.title}`).join("\n"),
+  }).toString()}`;
+
   // Group chronologically by formatted date in wedding timezone
   const groups = new Map<string, ScheduleItem[]>();
-  for (const item of scheduleItems) {
+  for (const item of sortedItems) {
     const dayKey = formatDayHeading(item.startsAt, item.timezone || timezone);
     const list = groups.get(dayKey) || [];
     list.push(item);
@@ -57,7 +81,7 @@ export function EventScheduleTimeline({
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <div className="text-center">
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-[#81746C]">
-            Order of Events ({timezone})
+            Order of Events
           </p>
           <h2
             className="mt-2 text-4xl font-medium text-[#682536] sm:text-5xl"
@@ -67,11 +91,13 @@ export function EventScheduleTimeline({
           </h2>
           <WatercolorDivider />
           <a
-            href={`/api/calendar/${weddingSlug}`}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D8C49B] bg-[#F8F0E7] px-5 py-2 text-sm font-medium text-[#682536] transition-colors hover:bg-[#EFE2D2]"
+            href={googleCalHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#3B4A2F] px-5 py-2 text-sm font-medium text-[#FFFDF9] transition-colors hover:bg-[#2C3823]"
           >
-            <CalendarPlus className="h-4 w-4 text-[#B4935A]" aria-hidden="true" />
-            Add All Events to Calendar (.ics)
+            <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+            Add All Events to Google Calendar
           </a>
         </div>
 

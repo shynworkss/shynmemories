@@ -136,21 +136,15 @@ export function CelebrationsExperience({
           </div>
 
           {scheduleItems.length > 0 ? (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <div className="mt-4 flex justify-center">
               <a
                 href={bundleGoogleCalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#3B4A2F] px-4 py-1.5 text-xs font-medium text-[#FFFDF9] shadow-2xs transition-colors hover:bg-[#2C3823]"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#3B4A2F] px-5 py-1.5 text-xs font-medium text-[#FFFDF9] shadow-2xs transition-colors hover:bg-[#2C3823]"
               >
                 <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                 Add to Google Calendar
-              </a>
-              <a
-                href={`/api/calendar/${weddingSlug}`}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#D8C49B] bg-[#FFFDF9] px-4 py-1.5 text-xs font-medium text-[#342522] transition-colors hover:border-[#682536] hover:text-[#682536]"
-              >
-                Download .ics
               </a>
             </div>
           ) : null}
@@ -298,13 +292,7 @@ export function CelebrationsExperience({
                         className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#3B4A2F]/40 bg-[#3B4A2F]/5 px-3 py-1 text-[11px] font-medium text-[#3B4A2F] hover:bg-[#3B4A2F] hover:text-[#FFFDF9]"
                       >
                         <CalendarPlus className="h-3 w-3" aria-hidden="true" />
-                        Google Cal
-                      </a>
-                      <a
-                        href={`/api/calendar/${weddingSlug}?eventId=${encodeURIComponent(event.id)}`}
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#342522]/25 px-3 py-1 text-[11px] font-medium text-[#6E625B] hover:border-[#682536] hover:text-[#682536]"
-                      >
-                        .ics
+                        Google Calendar
                       </a>
                       {memoriesEnabled && event.hasPublishedGallery ? (
                         <Link

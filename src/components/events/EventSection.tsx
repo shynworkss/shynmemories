@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CalendarPlus, MapPin, Camera } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { WeddingEvent } from "@/types/wedding";
+import { buildGoogleCalendarEventUrl } from "@/lib/calendar/google";
 import { formatTime12 } from "@/lib/utils/format-time";
 import { BotanicalBranch } from "@/components/invitation/BotanicalSway";
 
@@ -132,11 +133,19 @@ export function EventSection({
                 Location
               </a>
               <a
-                href={`/api/calendar/${weddingSlug}?eventId=${encodeURIComponent(event.id)}`}
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#342522]/30 px-3 py-1 text-[11px] font-medium text-[#342522] hover:border-[#682536] hover:text-[#682536] sm:min-h-[40px] sm:px-4 sm:text-xs"
+                href={buildGoogleCalendarEventUrl({
+                  coupleTitle: weddingSlug
+                    .split("-")
+                    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+                    .join(" & "),
+                  event,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#3B4A2F]/40 px-3 py-1 text-[11px] font-medium text-[#3B4A2F] hover:bg-[#3B4A2F] hover:text-[#FFFDF9] sm:min-h-[40px] sm:px-4 sm:text-xs"
               >
                 <CalendarPlus className="h-3 w-3" aria-hidden="true" />
-                Calendar
+                Google Calendar
               </a>
               {memoriesEnabled && event.hasPublishedGallery ? (
                 <Link
