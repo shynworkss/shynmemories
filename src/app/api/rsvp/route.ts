@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
     const validEventIds = new Set(wedding.events.map((e) => e.id));
     const safeEventIds = parsed.data.attendingEventIds.filter((id) => validEventIds.has(id));
 
-    const { updatedExisting } = await upsertRsvp({
+    const { record, updatedExisting } = await upsertRsvp({
       weddingId: wedding.id,
       guestName: parsed.data.guestName,
       phone: parsed.data.phone,
@@ -94,6 +94,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       updatedExisting,
+      rsvpId: record.id,
       emailSent,
       message: `Thank you, ${parsed.data.guestName}. We have recorded your response for ${wedding.displayTitle}.`,
     });
