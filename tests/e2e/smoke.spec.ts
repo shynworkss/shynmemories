@@ -27,9 +27,11 @@ test.describe("SHYN Memories End-to-End & Motion QA", () => {
     );
     await expect(dialog.locator('[data-envelope-letter="true"]')).toBeVisible();
 
-    // After ~1.8s transition completes, dialog closes & focus moves to #main-invitation
+    // After ~1.8s transition completes, dialog closes & page lands at the top hero (#home)
     await expect(dialog).toBeHidden({ timeout: 5000 });
     await expect(page.getByRole("heading", { level: 1, name: /Riya.*Sanu/i })).toBeVisible();
+    const scrollYAfterOpen = await page.evaluate(() => window.scrollY);
+    expect(scrollYAfterOpen).toBe(0);
 
     // Repeat visit in the same session skips intro immediately
     await page.reload();

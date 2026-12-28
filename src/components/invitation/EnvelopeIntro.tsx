@@ -59,6 +59,14 @@ export function CoupleMonogramCrest({
 
 type EnvelopePhase = "sealed" | "opening" | "revealing" | "done";
 
+function scrollToLandingTop() {
+  try {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  } catch {
+    window.scrollTo(0, 0);
+  }
+}
+
 export function EnvelopeIntro({
   weddingSlug,
   coupleTitle,
@@ -92,6 +100,7 @@ export function EnvelopeIntro({
 
   const finishIntro = useCallback(() => {
     clearTimers();
+    scrollToLandingTop();
     try {
       window.sessionStorage.setItem(storageKey, "1");
       document.documentElement.dataset.shynSkipIntro = "true";
@@ -119,6 +128,7 @@ export function EnvelopeIntro({
       return () => window.clearTimeout(t);
     }
     document.documentElement.dataset.shynSkipIntro = "false";
+    scrollToLandingTop();
 
     // Focus the wax seal button cleanly once dialog is ready
     const focusTimer = window.setTimeout(() => {
@@ -127,6 +137,24 @@ export function EnvelopeIntro({
 
     return () => window.clearTimeout(focusTimer);
   }, [storageKey]);
+
+  // Keep the underlying page locked at the top landing view while the envelope is active
+  useEffect(() => {
+    if (phase === "done" || document.documentElement.dataset.shynSkipIntro === "true") {
+      return;
+    }
+
+    scrollToLandingTop();
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [phase]);
 
   // Clean up running timers if unmounted
   useEffect(() => clearTimers, [clearTimers]);
@@ -145,6 +173,8 @@ export function EnvelopeIntro({
 
   const handleWaxSealClick = () => {
     if (phase !== "sealed") return;
+
+    scrollToLandingTop();
 
     if (!shouldAnimate) {
       finishIntro();
@@ -169,7 +199,9 @@ export function EnvelopeIntro({
   return (
     <AnimatePresence
       onExitComplete={() => {
+        scrollToLandingTop();
         document.getElementById("main-invitation")?.focus({ preventScroll: true });
+        window.requestAnimationFrame(() => scrollToLandingTop());
       }}
     >
       {phase !== "done" ? (
@@ -187,7 +219,7 @@ export function EnvelopeIntro({
               ? { opacity: 0, transition: { duration: 0.08 } }
               : { opacity: 0, transition: { duration: 0.05 } }
           }
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#F5EDE1] px-4 py-6 text-center ${
+          className={`fixed inset-0 z-50 flex touch-none overscroll-none flex-col items-center justify-center overflow-hidden bg-[#F5EDE1] px-4 py-6 text-center ${
             isRevealing ? "pointer-events-none" : ""
           }`}
         >
