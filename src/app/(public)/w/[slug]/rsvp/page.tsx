@@ -32,7 +32,7 @@ export default async function DedicatedRsvpPage({
   if (!wedding) notFound();
 
   return (
-    <div className="min-h-dvh shyn-paper-surface">
+    <div className="relative isolate min-h-dvh shyn-paper-surface">
       <GardenAtmosphere enabled={wedding.themeConfig.animationIntensity !== "reduced"} />
       <InvitationHeader
         weddingSlug={wedding.slug}
