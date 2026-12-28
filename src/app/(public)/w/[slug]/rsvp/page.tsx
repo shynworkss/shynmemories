@@ -6,6 +6,7 @@ import { getPublicWeddingBySlug } from "@/lib/db/repository";
 import { InvitationHeader } from "@/components/invitation/InvitationHeader";
 import { RsvpForm } from "@/components/forms/RsvpForm";
 import { ThankYouFooter } from "@/components/invitation/ThankYouFooter";
+import { GardenAtmosphere } from "@/components/invitation/GardenAtmosphere";
 
 export async function generateMetadata({
   params,
@@ -32,10 +33,10 @@ export default async function DedicatedRsvpPage({
 
   return (
     <div className="min-h-dvh shyn-paper-surface">
+      <GardenAtmosphere />
       <InvitationHeader
         weddingSlug={wedding.slug}
         coupleTitle={wedding.displayTitle}
-        memoriesEnabled={wedding.memoriesEnabled}
         showStory={false}
         hasSchedule={false}
         hasFaqs={false}
