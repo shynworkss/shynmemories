@@ -13,9 +13,14 @@ export async function GET(
   }
 
   const eventId = req.nextUrl.searchParams.get("eventId");
-  const events = eventId
-    ? wedding.events.filter((e) => e.id === eventId)
-    : wedding.events;
+  const eventIdsParam = req.nextUrl.searchParams.get("eventIds");
+  let events = wedding.events;
+  if (eventId) {
+    events = wedding.events.filter((e) => e.id === eventId);
+  } else if (eventIdsParam) {
+    const wanted = new Set(eventIdsParam.split(",").map((id) => id.trim()).filter(Boolean));
+    events = wedding.events.filter((e) => wanted.has(e.id));
+  }
 
   if (events.length === 0) {
     return NextResponse.json({ error: "Event not found" }, { status: 404 });

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Share2, CalendarPlus, Lock } from "lucide-react";
 import type { PublicWeddingData } from "@/types/wedding";
+import { buildGoogleCalendarBundleUrl } from "@/lib/calendar/google";
 import { BotanicalVineDivider } from "./BotanicalSway";
 import { CoupleMonogramCrest } from "./EnvelopeIntro";
 
@@ -16,6 +17,10 @@ export function ThankYouFooter({ wedding }: { wedding: PublicWeddingData }) {
   const whatsappText = encodeURIComponent(
     `You are warmly invited to celebrate the wedding of ${wedding.displayTitle}. View the invitation, schedule, venue directions, and RSVP here: ${invitationUrl}`
   );
+  const googleCalUrl = buildGoogleCalendarBundleUrl({
+    coupleTitle: wedding.displayTitle,
+    events: wedding.events,
+  });
 
   return (
     <footer className="bg-[#FAF7F2] pt-14 pb-12 sm:pt-20">
@@ -52,10 +57,19 @@ export function ThankYouFooter({ wedding }: { wedding: PublicWeddingData }) {
           </a>
 
           <a
+            href={googleCalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#3B4A2F]/40 bg-[#FFFDF9] px-5 py-2 text-xs font-medium text-[#3B4A2F] transition-colors hover:bg-[#3B4A2F] hover:text-[#FFFDF9]"
+          >
+            <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+            Add to Google Calendar
+          </a>
+
+          <a
             href={`/api/calendar/${wedding.slug}`}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D8C49B] bg-[#FFFDF9] px-5 py-2 text-xs font-medium text-[#342522] transition-colors hover:border-[#B4935A]"
           >
-            <CalendarPlus className="h-3.5 w-3.5 text-[#B4935A]" aria-hidden="true" />
             Save Dates (.ics)
           </a>
 

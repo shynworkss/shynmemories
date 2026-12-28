@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CalendarPlus, MapPin, Camera } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { ScheduleItem, WeddingEvent } from "@/types/wedding";
+import { buildGoogleCalendarBundleUrl, buildGoogleCalendarEventUrl } from "@/lib/calendar/google";
 import { formatTime12 } from "@/lib/utils/format-time";
 import { BotanicalBranch, BotanicalVineDivider } from "@/components/invitation/BotanicalSway";
 
@@ -60,9 +61,21 @@ export function CelebrationsExperience({
 
   if (events.length === 0) return null;
 
+  const sortedEvents = [...events].sort((a, b) =>
+    `${a.eventDate}T${a.startTime}`.localeCompare(`${b.eventDate}T${b.startTime}`)
+  );
+
+  const bundleGoogleCalUrl = buildGoogleCalendarBundleUrl({
+    coupleTitle: weddingSlug
+      .split("-")
+      .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+      .join(" & "),
+    events: sortedEvents,
+  });
+
   // Group events chronologically by date for the compact Schedule Jump Bar (#schedule)
   const dayGroups = new Map<string, WeddingEvent[]>();
-  for (const ev of events) {
+  for (const ev of sortedEvents) {
     const label = formatShortDay(ev.eventDate);
     const list = dayGroups.get(label) || [];
     list.push(ev);
@@ -78,7 +91,7 @@ export function CelebrationsExperience({
         {/* Unified Celebrations & Schedule Header */}
         <div id="schedule" className="text-center">
           <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#81746C]">
-            Weekend Itinerary ({timezone})
+            Weekend Itinerary{timezone === "Asia/Kolkata" ? " • IST" : ` • ${timezone}`}
           </p>
           <h2
             className="mt-1 pt-1 text-4xl font-normal leading-[1.18] text-[#342522] sm:text-5xl"
@@ -89,39 +102,33 @@ export function CelebrationsExperience({
 
           <BotanicalVineDivider />
 
-          {/* Clean editorial weekend program — zero nested pill clutter */}
-          <div className="mx-auto mt-4 max-w-xl divide-y divide-[#E7D9C9]/80 border-y border-[#E7D9C9]/80 bg-[#FFFDF9]/55 px-4 py-1 text-left">
+          {/* Clean responsive itinerary table — zero dangling bullet wraps */}
+          <div className="mx-auto mt-4 max-w-xl divide-y divide-[#E7D9C9]/80 rounded-2xl border border-[#E7D9C9] bg-[#FFFDF9]/80 px-4 py-1 text-left shadow-2xs sm:px-6">
             {Array.from(dayGroups.entries()).map(([dayLabel, dayEvents]) => (
               <div
                 key={dayLabel}
-                className="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between"
+                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-baseline sm:justify-between"
               >
                 <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#682536]">
                   {dayLabel}
                 </span>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:justify-end">
-                  {dayEvents.map((ev, i) => (
-                    <span key={ev.id} className="inline-flex items-center gap-2">
-                      {i > 0 ? (
-                        <span aria-hidden="true" className="text-[#D8C49B]">
-                          •
-                        </span>
-                      ) : null}
-                      <a
-                        href={`#${ev.slug}`}
-                        className="inline-flex items-baseline gap-1.5 text-xs font-medium text-[#342522] underline decoration-[#D8C49B] underline-offset-4 transition-colors hover:text-[#682536] hover:decoration-[#682536]"
-                      >
-                        <span>
-                          {ev.title
-                            .replace(" Ceremony", "")
-                            .replace(" Afternoon", "")
-                            .replace("Evening ", "")}
-                        </span>
-                        <span className="tabular-nums text-[10px] font-normal text-[#6E625B]">
-                          {formatTime12(ev.startTime)}
-                        </span>
-                      </a>
-                    </span>
+                <div className="grid grid-cols-1 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:justify-end sm:gap-x-4 sm:gap-y-1">
+                  {dayEvents.map((ev) => (
+                    <a
+                      key={ev.id}
+                      href={`#${ev.slug}`}
+                      className="flex items-baseline justify-between gap-3 rounded-lg bg-[#FAF7F2]/75 px-2.5 py-1.5 text-xs font-medium text-[#342522] transition-colors hover:bg-[#FAF7F2] hover:text-[#682536] sm:inline-flex sm:justify-start sm:gap-1.5 sm:bg-transparent sm:p-0 sm:underline sm:decoration-[#D8C49B] sm:underline-offset-4 sm:hover:bg-transparent sm:hover:decoration-[#682536]"
+                    >
+                      <span>
+                        {ev.title
+                          .replace(" Ceremony", "")
+                          .replace(" Afternoon", "")
+                          .replace("Evening ", "")}
+                      </span>
+                      <span className="tabular-nums text-[10px] font-normal text-[#6E625B]">
+                        {formatTime12(ev.startTime)}
+                      </span>
+                    </a>
                   ))}
                 </div>
               </div>
@@ -129,13 +136,21 @@ export function CelebrationsExperience({
           </div>
 
           {scheduleItems.length > 0 ? (
-            <div className="mt-3">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <a
+                href={bundleGoogleCalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#3B4A2F] px-4 py-1.5 text-xs font-medium text-[#FFFDF9] shadow-2xs transition-colors hover:bg-[#2C3823]"
+              >
+                <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                Add to Google Calendar
+              </a>
               <a
                 href={`/api/calendar/${weddingSlug}`}
-                className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-[#682536] underline decoration-[#D8C49B] underline-offset-4 hover:decoration-[#682536]"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#D8C49B] bg-[#FFFDF9] px-4 py-1.5 text-xs font-medium text-[#342522] transition-colors hover:border-[#682536] hover:text-[#682536]"
               >
-                <CalendarPlus className="h-3.5 w-3.5 text-[#B4935A]" aria-hidden="true" />
-                Add weekend schedule to calendar (.ics)
+                Download .ics
               </a>
             </div>
           ) : null}
@@ -271,11 +286,25 @@ export function CelebrationsExperience({
                         Location
                       </a>
                       <a
-                        href={`/api/calendar/${weddingSlug}?eventId=${encodeURIComponent(event.id)}`}
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#342522]/30 px-3 py-1 text-[11px] font-medium text-[#342522] hover:border-[#682536] hover:text-[#682536]"
+                        href={buildGoogleCalendarEventUrl({
+                          coupleTitle: weddingSlug
+                            .split("-")
+                            .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+                            .join(" & "),
+                          event,
+                        })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#3B4A2F]/40 bg-[#3B4A2F]/5 px-3 py-1 text-[11px] font-medium text-[#3B4A2F] hover:bg-[#3B4A2F] hover:text-[#FFFDF9]"
                       >
                         <CalendarPlus className="h-3 w-3" aria-hidden="true" />
-                        Calendar
+                        Google Cal
+                      </a>
+                      <a
+                        href={`/api/calendar/${weddingSlug}?eventId=${encodeURIComponent(event.id)}`}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#342522]/25 px-3 py-1 text-[11px] font-medium text-[#6E625B] hover:border-[#682536] hover:text-[#682536]"
+                      >
+                        .ics
                       </a>
                       {memoriesEnabled && event.hasPublishedGallery ? (
                         <Link

@@ -3,9 +3,13 @@
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, AlertCircle, Send } from "lucide-react";
+import { CheckCircle2, AlertCircle, Send, CalendarPlus } from "lucide-react";
 import { rsvpSubmissionSchema, type RsvpSubmissionInput } from "@/lib/validation/schemas";
 import type { RsvpConfig, WeddingEvent } from "@/types/wedding";
+import {
+  buildGoogleCalendarBundleUrl,
+  buildGoogleCalendarEventUrl,
+} from "@/lib/calendar/google";
 import { BotanicalVineDivider } from "@/components/invitation/BotanicalSway";
 import { CoupleMonogramCrest } from "@/components/invitation/EnvelopeIntro";
 import type { PublicBlessingNote } from "@/components/invitation/BlessingsWall";
@@ -38,6 +42,9 @@ export function RsvpForm({
   const [serverResult, setServerResult] = useState<RsvpServerResponse | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [deadlinePassed, setDeadlinePassed] = useState(false);
+  const [autoAddGoogleCal, setAutoAddGoogleCal] = useState(true);
+  const [confirmedEvents, setConfirmedEvents] = useState<WeddingEvent[]>([]);
+  const [confirmedAttendance, setConfirmedAttendance] = useState<"yes" | "no" | "maybe" | null>(null);
 
   useEffect(() => {
     if (!rsvpConfig.deadline) return;
@@ -83,6 +90,23 @@ export function RsvpForm({
       return;
     }
 
+    const selectedEvents =
+      values.attendanceStatus === "no"
+        ? []
+        : values.attendingEventIds.length > 0
+          ? events.filter((ev) => values.attendingEventIds.includes(ev.id))
+          : events;
+
+    // Pre-open synchronously inside click gesture when guest agreed to attend & opted in,
+    // then navigate ONLY after the server confirms persistence (close immediately on error).
+    const gcalPopup =
+      values.attendanceStatus === "yes" &&
+      autoAddGoogleCal &&
+      selectedEvents.length > 0 &&
+      typeof window !== "undefined"
+        ? window.open("about:blank", "_blank")
+        : null;
+
     try {
       const res = await fetch("/api/rsvp", {
         method: "POST",
@@ -92,11 +116,27 @@ export function RsvpForm({
 
       const data = (await res.json()) as RsvpServerResponse;
       if (!res.ok || !data.ok) {
+        gcalPopup?.close();
         setServerError(data.error || "Unable to save your RSVP right now. Please try again.");
         return;
       }
 
+      setConfirmedEvents(selectedEvents);
+      setConfirmedAttendance(values.attendanceStatus);
       setServerResult(data);
+
+      if (gcalPopup && !gcalPopup.closed) {
+        try {
+          gcalPopup.opener = null;
+          gcalPopup.location.href = buildGoogleCalendarBundleUrl({
+            coupleTitle,
+            events: selectedEvents,
+          });
+        } catch {
+          gcalPopup.close();
+        }
+      }
+
       const trimmedNote = values.message?.trim();
       if (trimmedNote && values.isPublicBlessing && onSuccess) {
         onSuccess({
@@ -109,6 +149,7 @@ export function RsvpForm({
         });
       }
     } catch {
+      gcalPopup?.close();
       setServerError("Network error while sending your RSVP. Please try again.");
     }
   };
@@ -179,6 +220,60 @@ export function RsvpForm({
                   ? "A confirmation email has been sent to your address."
                   : "Your response has been recorded directly with the couple and SHYN."}
               </p>
+
+              {confirmedAttendance !== "no" && confirmedEvents.length > 0 ? (
+                <div className="mx-auto mt-4 max-w-md rounded-2xl border border-[#D8C49B] bg-[#FAF7F2] p-4 text-left">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#3B4A2F]">
+                    Save Your Celebrations
+                  </p>
+                  <p className="mt-1 text-xs text-[#6E625B]">
+                    Add the celebrations you confirmed straight to Google Calendar or download a calendar file.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <a
+                      href={buildGoogleCalendarBundleUrl({
+                        coupleTitle,
+                        events: confirmedEvents,
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#3B4A2F] px-4 py-1.5 text-xs font-medium text-[#FFFDF9] hover:bg-[#2C3823]"
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                      Add to Google Calendar
+                    </a>
+                    <a
+                      href={`/api/calendar/${weddingSlug}?eventIds=${encodeURIComponent(
+                        confirmedEvents.map((e) => e.id).join(",")
+                      )}`}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#D8C49B] bg-[#FFFDF9] px-4 py-1.5 text-xs font-medium text-[#342522] hover:border-[#682536]"
+                    >
+                      Download .ics
+                    </a>
+                  </div>
+                  {confirmedEvents.length > 1 ? (
+                    <div className="mt-3 border-t border-[#E7D9C9] pt-2.5">
+                      <p className="mb-1.5 text-[11px] font-medium text-[#6E625B]">
+                        Or save individual ceremonies in Google Calendar:
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {confirmedEvents.map((ev) => (
+                          <a
+                            key={ev.id}
+                            href={buildGoogleCalendarEventUrl({ coupleTitle, event: ev })}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[30px] items-center rounded-full border border-[#E7D9C9] bg-[#FFFDF9] px-2.5 py-0.5 text-[11px] font-medium text-[#682536] hover:border-[#682536]"
+                          >
+                            + {ev.title.replace(" Ceremony", "")}
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
               <button
                 type="button"
                 onClick={() => setServerResult(null)}
@@ -412,6 +507,22 @@ export function RsvpForm({
                   </p>
                 ) : null}
               </div>
+
+              {attendance === "yes" && events.length > 0 ? (
+                <div className="rounded-xl border border-[#D8C49B]/80 bg-[#FAF7F2] px-4 py-3">
+                  <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#342522]">
+                    <input
+                      type="checkbox"
+                      checked={autoAddGoogleCal}
+                      onChange={(e) => setAutoAddGoogleCal(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#3B4A2F]"
+                    />
+                    <span>
+                      <strong>Open Google Calendar automatically</strong> after I submit my RSVP so I can save my selected celebrations in one tap.
+                    </span>
+                  </label>
+                </div>
+              ) : null}
 
               <button
                 type="submit"
