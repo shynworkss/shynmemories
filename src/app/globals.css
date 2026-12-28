@@ -200,6 +200,15 @@ dialog::backdrop {
   }
 }
 
+@keyframes shyn-wing-glide {
+  0%, 100% {
+    transform: scaleY(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scaleY(0.76) translate3d(0, -1.5px, 0);
+  }
+}
+
 .shyn-petal-float {
   animation: shyn-petal-drift 11s ease-in-out infinite;
 }
@@ -226,6 +235,10 @@ dialog::backdrop {
   animation: shyn-seal-shimmer 4.4s ease-in-out infinite;
 }
 
+.shyn-wing-glide {
+  animation: shyn-wing-glide 1.35s ease-in-out infinite;
+}
+
 /* Respect OS reduced motion AND user-level reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -237,6 +250,7 @@ dialog::backdrop {
   .shyn-leaf-rustle,
   .shyn-bouquet-breathe,
   .shyn-seal-shimmer,
+  .shyn-wing-glide,
   [data-motion-decorative="true"] {
     animation: none !important;
     transition: none !important;
@@ -254,6 +268,7 @@ dialog::backdrop {
 [data-reduced-motion="true"] .shyn-leaf-rustle,
 [data-reduced-motion="true"] .shyn-bouquet-breathe,
 [data-reduced-motion="true"] .shyn-seal-shimmer,
+[data-reduced-motion="true"] .shyn-wing-glide,
 [data-reduced-motion="true"] [data-motion-decorative="true"],
 [data-motion-level="reduced"] .shyn-petal-float,
 [data-motion-level="reduced"] .shyn-leaf-sway,
@@ -261,6 +276,7 @@ dialog::backdrop {
 [data-motion-level="reduced"] .shyn-leaf-rustle,
 [data-motion-level="reduced"] .shyn-bouquet-breathe,
 [data-motion-level="reduced"] .shyn-seal-shimmer,
+[data-motion-level="reduced"] .shyn-wing-glide,
 [data-motion-level="reduced"] [data-motion-decorative="true"] {
   animation: none !important;
 }

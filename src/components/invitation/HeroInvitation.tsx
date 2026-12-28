@@ -2,10 +2,14 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useInView, useScroll, useTransform } from "motion/react";
 import type { PublicWeddingData } from "@/types/wedding";
 import { CountdownTimer } from "./CountdownTimer";
 import { BotanicalBranch } from "./BotanicalSway";
+import { FlyingBirds } from "./animations/FlyingBirds";
+import { FloatingPetals } from "./animations/FloatingPetals";
+import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
+import { shynEase } from "./animations/motion-presets";
 
 function formatHeroDate(iso: string, timezone: string): string {
   try {
@@ -29,19 +33,21 @@ export function HeroInvitation({
   wedding: PublicWeddingData;
   guestName?: string | null;
 }) {
-  const prefersReduced = useReducedMotion();
+  const { shouldAnimate, allowContinuous, level } = useShynMotionPreference(
+    wedding.themeConfig.animationIntensity
+  );
   const sectionRef = useRef<HTMLElement>(null);
+  const heroInView = useInView(sectionRef, { amount: 0.1 });
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end start"],
   });
 
-  const animated = !prefersReduced && wedding.themeConfig.animationIntensity !== "reduced";
-
-  const archY = useTransform(scrollYProgress, [0, 1], [0, animated ? 24 : 0]);
-  const archScale = useTransform(scrollYProgress, [0, 1], [1, animated ? 0.97 : 1]);
-  const leftBranchX = useTransform(scrollYProgress, [0, 1], [0, animated ? -18 : 0]);
-  const rightBranchX = useTransform(scrollYProgress, [0, 1], [0, animated ? 18 : 0]);
+  const parallaxActive = shouldAnimate && level === "full";
+  const archY = useTransform(scrollYProgress, [0, 1], [0, parallaxActive ? 22 : 0]);
+  const archScale = useTransform(scrollYProgress, [0, 1], [1, parallaxActive ? 0.975 : 1]);
+  const leftBranchX = useTransform(scrollYProgress, [0, 1], [0, parallaxActive ? -16 : 0]);
+  const rightBranchX = useTransform(scrollYProgress, [0, 1], [0, parallaxActive ? 16 : 0]);
 
   const primaryVenue = wedding.venues[0];
   const formattedDate = formatHeroDate(wedding.weddingDate, wedding.timezone);
@@ -52,7 +58,7 @@ export function HeroInvitation({
       id="home"
       className="relative overflow-hidden border-b border-[#E7D9C9]/70 bg-[#FAF7F2] pt-2 pb-10 sm:pt-6 sm:pb-14"
     >
-      {/* Delicate swaying watercolor botanical sprigs */}
+      {/* Parallax-only outer wrappers separated from child CSS sway (zero transform conflict) */}
       <motion.div
         style={{ x: leftBranchX }}
         className="pointer-events-none absolute top-4 -left-7 h-32 w-28 opacity-50 sm:top-6 sm:-left-4 sm:h-48 sm:w-40"
@@ -67,108 +73,120 @@ export function HeroInvitation({
         <BotanicalBranch side="right" variant="lavender" className="h-full w-full" />
       </motion.div>
 
-      {animated ? (
-        <div
-          aria-hidden="true"
-          data-motion-decorative="true"
-          className="pointer-events-none absolute inset-x-0 top-6 mx-auto max-w-3xl overflow-hidden"
-        >
-          <span
-            className="shyn-petal-float absolute left-[18%] top-2 h-2 w-3.5 rounded-full bg-[#D8C49B]/60"
-            style={{ animationDelay: "0s" }}
-          />
-          <span
-            className="shyn-petal-float absolute right-[20%] top-8 h-2 w-3 rounded-full bg-[#E3B6A9]/60"
-            style={{ animationDelay: "3.2s" }}
-          />
-        </div>
-      ) : null}
+      {/* Atmospheric watercolor birds & falling petals (pauses offscreen or Calm Mode on) */}
+      <FlyingBirds active={heroInView} />
+      <FloatingPetals
+        variant="hero"
+        active={heroInView}
+        className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-72 max-w-4xl"
+      />
 
-      <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
+      <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6">
+        {/* Scroll parallax outer container -> distinct CSS breathe child container */}
         <motion.div
           style={{ y: archY, scale: archScale }}
-          initial={prefersReduced ? false : { opacity: 0, scale: 0.96 }}
+          initial={shouldAnimate ? { opacity: 0, scale: 0.96 } : false}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className={`mx-auto w-full max-w-[220px] sm:max-w-[340px] ${
-            animated ? "shyn-bouquet-breathe" : ""
-          }`}
+          transition={{ duration: shouldAnimate ? 0.65 : 0.1, ease: shynEase }}
+          className="mx-auto w-full max-w-[220px] sm:max-w-[340px]"
         >
-          <Image
-            src={wedding.illustrationUrl || "/illustrations/wc-couple-arch.jpg"}
-            alt={wedding.illustrationAlt}
-            width={640}
-            height={820}
-            priority
-            className="h-auto w-full shyn-wc-art"
-          />
+          <div className={allowContinuous && heroInView ? "shyn-bouquet-breathe" : ""}>
+            <Image
+              src={wedding.illustrationUrl || "/illustrations/wc-couple-arch.jpg"}
+              alt={wedding.illustrationAlt}
+              width={640}
+              height={820}
+              priority
+              className="h-auto w-full shyn-wc-art"
+            />
+          </div>
         </motion.div>
 
-        <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.08, ease: "easeOut" }}
-          className="mt-1"
-        >
+        <div className="mt-1">
           {guestName ? (
-            <p
+            <motion.p
+              initial={shouldAnimate ? { opacity: 0, y: 8 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.06, ease: shynEase }}
               className="mb-1 text-base italic text-[#682536] sm:text-lg"
               style={{ fontFamily: "var(--font-display)" }}
             >
               Warmly inviting {guestName}
-            </p>
+            </motion.p>
           ) : null}
 
-          <p className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#6E625B] sm:text-[11px]">
+          <motion.p
+            initial={shouldAnimate ? { opacity: 0, y: 8 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.1, ease: shynEase }}
+            className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#6E625B] sm:text-[11px]"
+          >
             {wedding.invitationLine}
-          </p>
+          </motion.p>
 
-          <h1
+          <motion.h1
+            initial={shouldAnimate ? { opacity: 0, y: 12 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.62, delay: 0.18, ease: shynEase }}
             className="mt-1 pt-1 text-5xl font-normal leading-[1.15] text-[#342522] sm:text-7xl"
             style={{ fontFamily: "var(--font-script)" }}
           >
             {wedding.coupleNameOne}{" "}
             <span className="text-[#682536]">&amp;</span>{" "}
             {wedding.coupleNameTwo}
-          </h1>
+          </motion.h1>
 
-          <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#342522] sm:text-xs">
-            {formattedDate}
-            {primaryVenue ? ` • ${primaryVenue.city.toUpperCase()}` : ""}
-          </p>
-          {primaryVenue ? (
-            <p className="mt-0.5 text-[11px] text-[#6E625B] sm:text-xs">
-              {primaryVenue.name}
+          <motion.div
+            initial={shouldAnimate ? { opacity: 0, y: 8 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.28, ease: shynEase }}
+          >
+            <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#342522] sm:text-xs">
+              {formattedDate}
+              {primaryVenue ? ` • ${primaryVenue.city.toUpperCase()}` : ""}
             </p>
-          ) : null}
+            {primaryVenue ? (
+              <p className="mt-0.5 text-[11px] text-[#6E625B] sm:text-xs">
+                {primaryVenue.name}
+              </p>
+            ) : null}
+          </motion.div>
 
           {wedding.themeConfig.showCountdown ? (
-            <div className="mt-3.5">
+            <motion.div
+              initial={shouldAnimate ? { opacity: 0, y: 8 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.36, ease: shynEase }}
+              className="mt-3.5"
+            >
               <CountdownTimer
                 targetIso={wedding.weddingDate}
                 completedMessage={wedding.themeConfig.countdownCompletedMessage}
               />
-            </div>
+            </motion.div>
           ) : null}
 
-          <div
+          <motion.div
             id="hero-actions"
+            initial={shouldAnimate ? { opacity: 0, y: 8 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.44, ease: shynEase }}
             className="mt-4 flex items-center justify-center gap-2.5 sm:mt-5"
           >
             <a
               href="#rsvp"
-              className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-[#3B4A2F] px-6 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#FFFDF9] shadow-xs transition-colors hover:bg-[#2C3823]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#3B4A2F] px-6 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#FFFDF9] shadow-xs transition-transform duration-150 hover:bg-[#2C3823] active:scale-[0.98]"
             >
               Kindly RSVP
             </a>
             <a
               href="#celebrations"
-              className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#342522]/25 bg-transparent px-5 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[#342522] transition-colors hover:border-[#682536] hover:text-[#682536]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#342522]/25 bg-transparent px-5 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[#342522] transition-transform duration-150 hover:border-[#682536] hover:text-[#682536] active:scale-[0.98]"
             >
               Celebrations
             </a>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );
