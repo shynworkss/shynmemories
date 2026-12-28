@@ -7,6 +7,7 @@ import {
 import { InvitationHeader } from "@/components/invitation/InvitationHeader";
 import { HeroInvitation } from "@/components/invitation/HeroInvitation";
 import { EnvelopeIntro } from "@/components/invitation/EnvelopeIntro";
+import { MotionPreferenceProvider } from "@/components/invitation/animations/MotionPreferenceProvider";
 import { StoryTimeline } from "@/components/invitation/StoryTimeline";
 import { CelebrationsExperience } from "@/components/events/CelebrationsExperience";
 import { VenueSection } from "@/components/maps/VenueSection";
@@ -108,8 +109,9 @@ export default async function PublicWeddingPage({
   const initialBlessings = await getPublicBlessingsForWedding(wedding.id);
 
   return (
-    <div className="min-h-dvh shyn-paper-surface pb-16 md:pb-0">
-      <EnvelopeIntro
+    <MotionPreferenceProvider animationIntensity={wedding.themeConfig.animationIntensity}>
+      <div className="min-h-dvh shyn-paper-surface pb-16 md:pb-0">
+        <EnvelopeIntro
         weddingSlug={wedding.slug}
         coupleTitle={wedding.displayTitle}
         monogramText={monogramText}
@@ -179,5 +181,6 @@ export default async function PublicWeddingPage({
 
       <MobileQuickJump showStory={showStory} />
     </div>
+    </MotionPreferenceProvider>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
-import { useReducedMotion, motion, useScroll, useSpring } from "motion/react";
+import { motion, useScroll, useSpring } from "motion/react";
+import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
+import { shynEase, shynViewportOnce } from "@/components/invitation/animations/motion-presets";
 
 export function BotanicalBranch({
   side = "left",
@@ -11,7 +13,7 @@ export function BotanicalBranch({
   variant?: "olive" | "lavender" | "marigold";
   className?: string;
 }) {
-  const prefersReduced = useReducedMotion();
+  const { allowContinuous } = useShynMotionPreference();
   const isRight = side === "right";
   const leafFill =
     variant === "marigold"
@@ -31,11 +33,11 @@ export function BotanicalBranch({
       aria-hidden="true"
       data-motion-decorative="true"
       className={`pointer-events-none select-none ${
-        prefersReduced
-          ? ""
-          : isRight
+        allowContinuous
+          ? isRight
             ? "shyn-leaf-sway-reverse"
             : "shyn-leaf-sway"
+          : ""
       } ${className}`}
     >
       <svg
@@ -61,21 +63,29 @@ export function BotanicalBranch({
           d="M36 38C45 32 54 34 62 44C52 49 43 47 36 38Z"
           fill={leafFill}
           fillOpacity="0.32"
+          className={allowContinuous ? "shyn-leaf-rustle" : ""}
+          style={{ transformOrigin: "38px 39px", animationDelay: "0s" }}
         />
         <path
           d="M58 76C72 72 82 78 88 90C74 94 64 88 58 76Z"
           fill="#87927A"
           fillOpacity="0.28"
+          className={allowContinuous ? "shyn-leaf-rustle" : ""}
+          style={{ transformOrigin: "60px 78px", animationDelay: "1.1s" }}
         />
         <path
           d="M84 114C96 106 108 108 116 118C104 124 92 122 84 114Z"
           fill={leafFill}
           fillOpacity="0.32"
+          className={allowContinuous ? "shyn-leaf-rustle" : ""}
+          style={{ transformOrigin: "86px 115px", animationDelay: "2.3s" }}
         />
         <path
           d="M102 146C116 142 126 148 130 160C116 164 106 158 102 146Z"
           fill="#87927A"
           fillOpacity="0.28"
+          className={allowContinuous ? "shyn-leaf-rustle" : ""}
+          style={{ transformOrigin: "104px 148px", animationDelay: "0.7s" }}
         />
         <circle cx="30" cy="26" r="8.5" fill={blossomFill} fillOpacity="0.42" />
         <circle cx="30" cy="26" r="3.5" fill="#FFFDF9" fillOpacity="0.75" />
@@ -87,11 +97,11 @@ export function BotanicalBranch({
 }
 
 export function ScrollProgressRibbon() {
-  const prefersReduced = useReducedMotion();
+  const { shouldAnimate } = useShynMotionPreference();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28 });
 
-  if (prefersReduced) return null;
+  if (!shouldAnimate) return null;
 
   return (
     <motion.div
@@ -104,7 +114,7 @@ export function ScrollProgressRibbon() {
 }
 
 export function BotanicalVineDivider() {
-  const prefersReduced = useReducedMotion();
+  const { shouldAnimate } = useShynMotionPreference();
 
   return (
     <div className="my-2 flex items-center justify-center py-2" aria-hidden="true">
@@ -115,20 +125,20 @@ export function BotanicalVineDivider() {
           strokeOpacity="0.6"
           strokeWidth="1.2"
           strokeLinecap="round"
-          initial={prefersReduced ? false : { pathLength: 0, opacity: 0.2 }}
+          initial={shouldAnimate ? { pathLength: 0, opacity: 0.25 } : false}
           whileInView={{ pathLength: 1, opacity: 1 }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 0.9, ease: "easeOut" }}
+          viewport={shynViewportOnce}
+          transition={{ duration: 0.85, ease: shynEase }}
         />
         <motion.circle
           cx="130"
           cy="14"
           r="3.2"
           fill="#682536"
-          initial={prefersReduced ? false : { scale: 0 }}
+          initial={shouldAnimate ? { scale: 0 } : false}
           whileInView={{ scale: 1 }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 0.35, delay: 0.45 }}
+          viewport={shynViewportOnce}
+          transition={{ duration: 0.35, delay: 0.4, ease: shynEase }}
         />
         <motion.ellipse
           cx="96"
@@ -138,10 +148,10 @@ export function BotanicalVineDivider() {
           transform="rotate(-22 96 14)"
           fill="#87927A"
           fillOpacity="0.7"
-          initial={prefersReduced ? false : { scale: 0 }}
+          initial={shouldAnimate ? { scale: 0 } : false}
           whileInView={{ scale: 1 }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 0.35, delay: 0.35 }}
+          viewport={shynViewportOnce}
+          transition={{ duration: 0.35, delay: 0.3, ease: shynEase }}
         />
         <motion.ellipse
           cx="164"
@@ -151,10 +161,10 @@ export function BotanicalVineDivider() {
           transform="rotate(22 164 14)"
           fill="#87927A"
           fillOpacity="0.7"
-          initial={prefersReduced ? false : { scale: 0 }}
+          initial={shouldAnimate ? { scale: 0 } : false}
           whileInView={{ scale: 1 }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 0.35, delay: 0.55 }}
+          viewport={shynViewportOnce}
+          transition={{ duration: 0.35, delay: 0.3, ease: shynEase }}
         />
       </svg>
     </div>

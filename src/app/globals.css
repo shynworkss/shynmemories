@@ -173,6 +173,15 @@ dialog::backdrop {
   }
 }
 
+@keyframes shyn-leaf-rustle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(3.2deg);
+  }
+}
+
 @keyframes shyn-bouquet-breathe {
   0%, 100% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -182,22 +191,39 @@ dialog::backdrop {
   }
 }
 
+@keyframes shyn-seal-shimmer {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+}
+
 .shyn-petal-float {
   animation: shyn-petal-drift 11s ease-in-out infinite;
 }
 
 .shyn-leaf-sway {
   transform-origin: top center;
-  animation: shyn-leaf-sway 7.5s ease-in-out infinite;
+  animation: shyn-leaf-sway 8s ease-in-out infinite;
 }
 
 .shyn-leaf-sway-reverse {
   transform-origin: top center;
-  animation: shyn-leaf-sway-reverse 8.5s ease-in-out infinite;
+  animation: shyn-leaf-sway-reverse 9s ease-in-out infinite;
+}
+
+.shyn-leaf-rustle {
+  animation: shyn-leaf-rustle 5.6s ease-in-out infinite;
 }
 
 .shyn-bouquet-breathe {
   animation: shyn-bouquet-breathe 9s ease-in-out infinite;
+}
+
+.shyn-seal-shimmer {
+  animation: shyn-seal-shimmer 4.4s ease-in-out infinite;
 }
 
 /* Respect OS reduced motion AND user-level reduced motion preference */
@@ -208,22 +234,33 @@ dialog::backdrop {
   .shyn-petal-float,
   .shyn-leaf-sway,
   .shyn-leaf-sway-reverse,
+  .shyn-leaf-rustle,
   .shyn-bouquet-breathe,
+  .shyn-seal-shimmer,
   [data-motion-decorative="true"] {
     animation: none !important;
     transition: none !important;
   }
 }
 
-[data-reduced-motion="true"] {
+[data-reduced-motion="true"],
+[data-motion-level="off"] {
   scroll-behavior: auto;
 }
 
 [data-reduced-motion="true"] .shyn-petal-float,
 [data-reduced-motion="true"] .shyn-leaf-sway,
 [data-reduced-motion="true"] .shyn-leaf-sway-reverse,
+[data-reduced-motion="true"] .shyn-leaf-rustle,
 [data-reduced-motion="true"] .shyn-bouquet-breathe,
-[data-reduced-motion="true"] [data-motion-decorative="true"] {
+[data-reduced-motion="true"] .shyn-seal-shimmer,
+[data-reduced-motion="true"] [data-motion-decorative="true"],
+[data-motion-level="reduced"] .shyn-petal-float,
+[data-motion-level="reduced"] .shyn-leaf-sway,
+[data-motion-level="reduced"] .shyn-leaf-sway-reverse,
+[data-motion-level="reduced"] .shyn-leaf-rustle,
+[data-motion-level="reduced"] .shyn-bouquet-breathe,
+[data-motion-level="reduced"] .shyn-seal-shimmer,
+[data-motion-level="reduced"] [data-motion-decorative="true"] {
   animation: none !important;
-  transition: none !important;
 }

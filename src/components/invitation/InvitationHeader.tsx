@@ -1,27 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { Menu, X, Sparkles, Lock } from "lucide-react";
 import { ShynWordmark } from "./ShynWordmark";
 import { AmbientSoundToggle } from "./AmbientSoundToggle";
-
-function subscribeReducedMotion(callback: () => void) {
-  window.addEventListener("shyn-motion-change", callback);
-  window.addEventListener("storage", callback);
-  return () => {
-    window.removeEventListener("shyn-motion-change", callback);
-    window.removeEventListener("storage", callback);
-  };
-}
-
-function getReducedMotionSnapshot(): boolean {
-  return window.localStorage.getItem("shyn-reduced-motion") === "true";
-}
-
-function getReducedMotionServerSnapshot(): boolean {
-  return false;
-}
+import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
 
 interface NavItem {
   label: string;
@@ -46,21 +30,8 @@ export function InvitationHeader({
   const drawerRef = useRef<HTMLDialogElement>(null);
   const drawerId = useId();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const reducedMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    getReducedMotionSnapshot,
-    getReducedMotionServerSnapshot
-  );
-
-  useEffect(() => {
-    document.documentElement.dataset.reducedMotion = reducedMotion ? "true" : "false";
-  }, [reducedMotion]);
-
-  const toggleReducedMotion = () => {
-    const next = !reducedMotion;
-    window.localStorage.setItem("shyn-reduced-motion", String(next));
-    window.dispatchEvent(new Event("shyn-motion-change"));
-  };
+  const { calmMode: reducedMotion, toggleCalmMode: toggleReducedMotion } =
+    useShynMotionPreference();
 
   const navItems: NavItem[] = [
     ...(showStory ? [{ label: "Our Story", href: "#story" }] : []),
