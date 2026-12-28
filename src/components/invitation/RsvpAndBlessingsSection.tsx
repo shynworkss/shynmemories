@@ -30,7 +30,6 @@ export function RsvpAndBlessingsSection({
 
   return (
     <>
-      <BlessingsWall coupleTitle={coupleTitle} blessings={blessings} />
       <RsvpForm
         weddingSlug={weddingSlug}
         coupleTitle={coupleTitle}
@@ -40,6 +39,7 @@ export function RsvpAndBlessingsSection({
         monogramText={monogramText}
         onSuccess={handleRsvpSuccess}
       />
+      <BlessingsWall coupleTitle={coupleTitle} blessings={blessings} />
     </>
   );
 }
