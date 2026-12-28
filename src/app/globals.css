@@ -264,3 +264,8 @@ dialog::backdrop {
 [data-motion-level="reduced"] [data-motion-decorative="true"] {
   animation: none !important;
 }
+
+/* Pre-paint hide rule for repeat session visits so envelope never flashes before hydration */
+[data-shyn-skip-intro="true"] [data-shyn-envelope-overlay="true"] {
+  display: none !important;
+}

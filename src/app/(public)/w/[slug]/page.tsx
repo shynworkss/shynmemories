@@ -110,6 +110,14 @@ export default async function PublicWeddingPage({
 
   return (
     <MotionPreferenceProvider animationIntensity={wedding.themeConfig.animationIntensity}>
+      {/* Guard pre-paint repeat-session skip without SSR hydration mismatch */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `try{var s=window.sessionStorage.getItem(${JSON.stringify(
+            `shyn-opened-${wedding.slug}`
+          )})==="1";document.documentElement.dataset.shynSkipIntro=s?"true":"false";}catch{}`,
+        }}
+      />
       <div className="min-h-dvh shyn-paper-surface pb-16 md:pb-0">
         <EnvelopeIntro
         weddingSlug={wedding.slug}

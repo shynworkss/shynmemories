@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
+import { shynEase } from "@/components/invitation/animations/motion-presets";
+import { FloatingPetals } from "@/components/invitation/animations/FloatingPetals";
 
 export function CoupleMonogramCrest({
   initials,
@@ -33,7 +36,6 @@ export function CoupleMonogramCrest({
           strokeDasharray="2 3"
           strokeOpacity="0.6"
         />
-        {/* Delicate botanical wreath leaves at bottom */}
         <path
           d="M26 76C34 86 66 86 74 76"
           stroke="#87927A"
@@ -54,6 +56,8 @@ export function CoupleMonogramCrest({
   );
 }
 
+type EnvelopePhase = "sealed" | "opening" | "done";
+
 export function EnvelopeIntro({
   weddingSlug,
   coupleTitle,
@@ -67,112 +71,327 @@ export function EnvelopeIntro({
   guestName?: string | null;
   weddingDateLabel: string;
 }) {
-  const prefersReduced = useReducedMotion();
-  const [opened, setOpened] = useState(true);
+  const { shouldAnimate, allowContinuous } = useShynMotionPreference();
+  const [phase, setPhase] = useState<EnvelopePhase>("sealed");
   const sealBtnRef = useRef<HTMLButtonElement>(null);
+  const dismissTimerRef = useRef<number | null>(null);
+  const storageKey = `shyn-opened-${weddingSlug}`;
 
+  const finishIntro = useCallback(() => {
+    if (dismissTimerRef.current) {
+      window.clearTimeout(dismissTimerRef.current);
+      dismissTimerRef.current = null;
+    }
+    try {
+      window.sessionStorage.setItem(storageKey, "1");
+      document.documentElement.dataset.shynSkipIntro = "true";
+    } catch {
+      // Ignore storage access errors cleanly
+    }
+    setPhase("done");
+    window.setTimeout(() => {
+      document.getElementById("main-invitation")?.focus({ preventScroll: true });
+    }, 60);
+  }, [storageKey]);
+
+  // Sync repeat-visit session state cleanly on mount without triggering SSR hydration mismatch
   useEffect(() => {
-    // Only show the tactile envelope once per browser session (and skip if reduced motion)
-    if (prefersReduced) return;
-    const key = `shyn-opened-${weddingSlug}`;
-    const alreadyOpened = window.sessionStorage.getItem(key) === "1";
-    if (!alreadyOpened) {
+    let alreadyOpened = false;
+    try {
+      alreadyOpened = window.sessionStorage.getItem(storageKey) === "1";
+    } catch {
+      alreadyOpened = false;
+    }
+
+    if (alreadyOpened) {
+      document.documentElement.dataset.shynSkipIntro = "true";
       const t = window.setTimeout(() => {
-        setOpened(false);
-        window.setTimeout(() => sealBtnRef.current?.focus(), 60);
+        setPhase("done");
       }, 0);
       return () => window.clearTimeout(t);
     }
-  }, [prefersReduced, weddingSlug]);
+    document.documentElement.dataset.shynSkipIntro = "false";
 
+    // Focus the wax seal button cleanly once dialog is ready
+    const focusTimer = window.setTimeout(() => {
+      sealBtnRef.current?.focus({ preventScroll: true });
+    }, 120);
+
+    return () => window.clearTimeout(focusTimer);
+  }, [storageKey]);
+
+  // Clean up running timers if unmounted
   useEffect(() => {
-    if (opened) return;
-    const handleKey = (e: KeyboardEvent) => {
+    return () => {
+      if (dismissTimerRef.current) window.clearTimeout(dismissTimerRef.current);
+    };
+  }, []);
+
+  // Escape key skips safely from anywhere during intro
+  useEffect(() => {
+    if (phase === "done") return;
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        window.sessionStorage.setItem(`shyn-opened-${weddingSlug}`, "1");
-        setOpened(true);
+        finishIntro();
       }
     };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [opened, weddingSlug]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [phase, finishIntro]);
 
-  const handleOpen = () => {
-    window.sessionStorage.setItem(`shyn-opened-${weddingSlug}`, "1");
-    setOpened(true);
+  const handleWaxSealClick = () => {
+    if (phase !== "sealed") return;
+
+    if (!shouldAnimate) {
+      finishIntro();
+      return;
+    }
+
+    setPhase("opening");
+    // Coordinated ~1.75s envelope flap + card emergence + stagger text reveal before fade
+    dismissTimerRef.current = window.setTimeout(() => {
+      finishIntro();
+    }, 1780);
   };
+
+  const isOpening = phase === "opening";
 
   return (
     <AnimatePresence>
-      {!opened ? (
+      {phase !== "done" ? (
         <motion.div
           role="dialog"
           aria-modal="true"
           aria-label={`Wedding invitation envelope for ${coupleTitle}`}
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.55, ease: "easeInOut" } }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F4ECE1] px-5 text-center"
+          data-shyn-envelope-overlay="true"
+          data-envelope-phase={phase}
+          initial={shouldAnimate ? { opacity: 1 } : false}
+          animate={{ opacity: 1 }}
+          exit={
+            shouldAnimate
+              ? { opacity: 0, transition: { duration: 0.45, ease: shynEase } }
+              : { opacity: 0, transition: { duration: 0.08 } }
+          }
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#F5EDE1] px-4 py-6 text-center"
         >
-          {/* Subtle linen envelope frame */}
+          {/* Soft ambient paper halo + delicate drifting watercolor petals */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(255,253,249,0.85),transparent_70%)]"
+          />
+          <FloatingPetals variant="intro" active={allowContinuous && isOpening} className="fixed inset-0 z-20" />
+
+          {/* Physical layered envelope stage */}
           <motion.div
-            initial={{ scale: 0.96, y: 12 }}
-            animate={{ scale: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-            className="relative w-full max-w-sm overflow-hidden rounded-3xl border border-[#D8C49B] bg-[#FFFDF9] px-6 py-10 shadow-xl"
+            initial={
+              shouldAnimate ? { opacity: 0, scale: 0.96, y: 14 } : false
+            }
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: shouldAnimate ? 0.55 : 0.08, ease: shynEase }}
+            className="relative w-full max-w-[330px] pt-20 pb-3 sm:max-w-[390px] sm:pt-24"
+            style={{ perspective: "1100px" }}
           >
-            {/* Top envelope triangle flap accent */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-24 border-b border-[#E7D9C9] bg-gradient-to-b from-[#F8F0E7] to-[#FFFDF9]"
-              style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)" }}
-            />
+            <div className="relative h-[205px] w-full sm:h-[245px]">
+              {/* Layer 1: Envelope back panel + warm cotton lining */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 z-10 rounded-2xl border border-[#D8C49B] bg-gradient-to-b from-[#EDE0CE] to-[#F4EAE0] shadow-[0_22px_50px_-14px_rgba(52,37,34,0.22)]"
+              />
 
-            <div className="relative z-10 space-y-4 pt-6">
-              <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#81746C]">
-                {guestName ? `Warmly Inviting ${guestName}` : "A Wedding Invitation"}
-              </p>
-
-              <h2
-                className="text-5xl font-normal text-[#342522]"
-                style={{ fontFamily: "var(--font-script)" }}
+              {/* Layer 2: Inner invitation letter sliding cleanly out of the envelope pocket */}
+              <motion.div
+                data-envelope-letter="true"
+                initial={false}
+                animate={
+                  isOpening
+                    ? { y: -102, opacity: 1, scale: 1 }
+                    : { y: 8, opacity: 0.96, scale: 0.97 }
+                }
+                transition={{
+                  duration: shouldAnimate ? 0.72 : 0.08,
+                  delay: isOpening && shouldAnimate ? 0.36 : 0,
+                  ease: shynEase,
+                }}
+                className="absolute inset-x-3 bottom-3 top-2 z-20 flex flex-col items-center justify-center rounded-xl border border-[#D8C49B] bg-[#FFFDF9] px-4 py-4 shadow-md ring-1 ring-[#D8C49B]/35 sm:inset-x-4"
               >
-                {coupleTitle}
-              </h2>
+                <motion.div
+                  initial={false}
+                  animate={isOpening ? { opacity: 1, y: 0 } : { opacity: 0.35, y: 6 }}
+                  transition={{
+                    duration: shouldAnimate ? 0.42 : 0.08,
+                    delay: isOpening && shouldAnimate ? 0.62 : 0,
+                    ease: shynEase,
+                  }}
+                  className="text-center"
+                >
+                  <p className="text-[9px] font-medium uppercase tracking-[0.26em] text-[#81746C] sm:text-[10px]">
+                    {guestName ? `Warmly Inviting ${guestName}` : "Together with their families"}
+                  </p>
 
-              <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#6E625B]">
-                {weddingDateLabel}
-              </p>
+                  <motion.h2
+                    initial={false}
+                    animate={isOpening ? { opacity: 1, y: 0 } : { opacity: 0.4, y: 6 }}
+                    transition={{
+                      duration: shouldAnimate ? 0.48 : 0.08,
+                      delay: isOpening && shouldAnimate ? 0.76 : 0,
+                      ease: shynEase,
+                    }}
+                    className="mt-1 pt-0.5 text-4xl font-normal leading-[1.15] text-[#342522] sm:text-5xl"
+                    style={{ fontFamily: "var(--font-script)" }}
+                  >
+                    {coupleTitle}
+                  </motion.h2>
 
-              <div className="pt-3">
-                <button
+                  <motion.div
+                    initial={false}
+                    animate={isOpening ? { opacity: 1, y: 0 } : { opacity: 0.2, y: 4 }}
+                    transition={{
+                      duration: shouldAnimate ? 0.4 : 0.08,
+                      delay: isOpening && shouldAnimate ? 0.94 : 0,
+                      ease: shynEase,
+                    }}
+                    className="mt-1.5 flex flex-col items-center gap-1"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-px w-20 bg-gradient-to-r from-transparent via-[#B4935A] to-transparent"
+                    />
+                    <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#682536]">
+                      {weddingDateLabel}
+                    </p>
+                  </motion.div>
+                </motion.div>
+              </motion.div>
+
+              {/* Layer 3: Front paper pocket with crisp V-fold seams hiding bottom of card */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-2xl border border-[#D8C49B]/80"
+              >
+                <svg
+                  viewBox="0 0 400 250"
+                  preserveAspectRatio="none"
+                  className="h-full w-full"
+                >
+                  {/* Left paper fold */}
+                  <polygon points="0,0 200,132 0,250" fill="#F8F1E7" />
+                  {/* Right paper fold */}
+                  <polygon points="400,0 200,132 400,250" fill="#F5ECE0" />
+                  {/* Bottom triangular front pocket */}
+                  <polygon points="0,250 200,118 400,250" fill="#FFFDF9" />
+                  {/* Hairline paper crease strokes */}
+                  <line x1="0" y1="250" x2="200" y2="118" stroke="#D8C49B" strokeWidth="1" />
+                  <line x1="400" y1="250" x2="200" y2="118" stroke="#D8C49B" strokeWidth="1" />
+                </svg>
+
+                {/* Subtle monogram watermark on lower pocket */}
+                <div className="absolute inset-x-0 bottom-4 flex flex-col items-center">
+                  <p className="text-[9px] font-medium uppercase tracking-[0.26em] text-[#81746C]">
+                    {guestName ? `For ${guestName}` : "Save the Celebration"}
+                  </p>
+                  {!isOpening ? (
+                    <p className="mt-0.5 text-[11px] font-medium text-[#682536]">
+                      {weddingDateLabel}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Layer 4: Top flap anchored at top edge — opens smoothly backward past letter */}
+              <motion.div
+                data-envelope-flap="true"
+                data-flap-state={isOpening ? "open" : "closed"}
+                initial={false}
+                animate={
+                  isOpening
+                    ? { rotateX: -168, zIndex: 15 }
+                    : { rotateX: 0, zIndex: 40 }
+                }
+                transition={{
+                  rotateX: { duration: shouldAnimate ? 0.62 : 0.08, ease: shynEase },
+                  zIndex: { delay: isOpening ? 0.28 : 0 },
+                }}
+                style={{
+                  transformOrigin: "top center",
+                  transformStyle: "preserve-3d",
+                }}
+                className="pointer-events-none absolute inset-x-0 top-0 h-[58%]"
+              >
+                <svg
+                  viewBox="0 0 400 145"
+                  preserveAspectRatio="none"
+                  className="h-full w-full drop-shadow-[0_6px_12px_rgba(52,37,34,0.12)]"
+                >
+                  <path
+                    d="M1,1 L399,1 L208,136 C203,140 197,140 192,136 Z"
+                    fill="#FFF9F1"
+                    stroke="#D8C49B"
+                    strokeWidth="1.2"
+                  />
+                </svg>
+              </motion.div>
+
+              {/* Layer 5: Interactive burgundy wax seal centered over the closed flap tip */}
+              <div className="pointer-events-none absolute inset-x-0 top-[54%] z-50 flex -translate-y-1/2 justify-center">
+                <motion.button
                   ref={sealBtnRef}
                   type="button"
-                  onClick={handleOpen}
-                  className="group relative mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#7B2D40] via-[#682536] to-[#4B1926] text-[#F8F0E7] shadow-lg ring-4 ring-[#D8C49B]/40 transition-transform duration-300 hover:scale-105 active:scale-95"
-                  aria-label="Tap wax seal to open invitation"
+                  onClick={handleWaxSealClick}
+                  disabled={isOpening}
+                  whileTap={shouldAnimate ? { scale: 0.94 } : undefined}
+                  animate={
+                    isOpening
+                      ? { scale: 1.08, opacity: 0, y: -18 }
+                      : { scale: 1, opacity: 1, y: 0 }
+                  }
+                  transition={{
+                    duration: shouldAnimate ? 0.36 : 0.08,
+                    ease: shynEase,
+                  }}
+                  aria-label={`Open wedding invitation for ${coupleTitle}`}
+                  className={`pointer-events-auto relative flex h-20 w-20 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-[#7F2E42] via-[#682536] to-[#4A1825] text-[#FAF2E8] shadow-[0_10px_24px_rgba(75,25,38,0.38)] ring-4 ring-[#D8C49B]/55 transition-shadow hover:ring-[#B4935A] ${
+                    allowContinuous && !isOpening ? "shyn-seal-shimmer" : ""
+                  }`}
                 >
+                  {/* Gold sparkle halo during release */}
+                  {isOpening && shouldAnimate ? (
+                    <motion.span
+                      aria-hidden="true"
+                      initial={{ opacity: 0.65, scale: 0.85 }}
+                      animate={{ opacity: 0, scale: 1.55 }}
+                      transition={{ duration: 0.5, ease: "easeOut" }}
+                      className="pointer-events-none absolute inset-0 rounded-full border border-[#D8C49B]"
+                    />
+                  ) : null}
+
                   <span
-                    className="text-base font-semibold tracking-[0.12em]"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-1.5 rounded-full border border-[#D8C49B]/40"
+                  />
+                  <span
+                    className="relative text-base font-semibold tracking-[0.12em]"
                     style={{ fontFamily: "var(--font-display)" }}
                   >
                     {monogramText}
                   </span>
-                </button>
+                </motion.button>
               </div>
-
-              <p className="pt-1 text-xs font-medium text-[#682536]">
-                Tap the wax seal to open
-              </p>
             </div>
           </motion.div>
 
-          <button
-            type="button"
-            onClick={handleOpen}
-            className="mt-5 text-xs font-medium text-[#6E625B] underline decoration-[#D8C49B] underline-offset-4 hover:text-[#682536]"
-          >
-            Skip animation
-          </button>
+          {/* Instruction + always-available Skip action */}
+          <div className="relative z-50 mt-2 flex flex-col items-center gap-2">
+            <p className="text-xs font-medium tracking-wide text-[#682536]">
+              {isOpening ? `Opening ${coupleTitle}'s invitation…` : "Tap the wax seal to open"}
+            </p>
+            <button
+              type="button"
+              onClick={finishIntro}
+              className="min-h-[44px] rounded-full px-4 py-2 text-xs font-medium text-[#6E625B] underline decoration-[#D8C49B] underline-offset-4 transition-colors hover:text-[#342522]"
+            >
+              Skip animation
+            </button>
+          </div>
         </motion.div>
       ) : null}
     </AnimatePresence>
