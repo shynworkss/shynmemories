@@ -1,11 +1,9 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import Link from "next/link";
-import { Menu, X, Sparkles, Lock } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { ShynWordmark } from "./ShynWordmark";
 import { AmbientSoundToggle } from "./AmbientSoundToggle";
-import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
 
 interface NavItem {
   label: string;
@@ -15,23 +13,17 @@ interface NavItem {
 export function InvitationHeader({
   weddingSlug,
   coupleTitle,
-  memoriesEnabled,
   showStory,
   hasSchedule,
-  hasFaqs,
 }: {
   weddingSlug: string;
   coupleTitle: string;
-  memoriesEnabled: boolean;
   showStory: boolean;
   hasSchedule: boolean;
-  hasFaqs: boolean;
 }) {
   const drawerRef = useRef<HTMLDialogElement>(null);
   const drawerId = useId();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const { calmMode: reducedMotion, toggleCalmMode: toggleReducedMotion } =
-    useShynMotionPreference();
 
   const navItems: NavItem[] = [
     ...(showStory ? [{ label: "Our Story", href: "#story" }] : []),
@@ -39,7 +31,6 @@ export function InvitationHeader({
     ...(hasSchedule ? [{ label: "Schedule", href: "#schedule" }] : []),
     { label: "Venue", href: "#venue" },
     { label: "RSVP", href: "#rsvp" },
-    ...(hasFaqs ? [{ label: "FAQs", href: "#faqs" }] : []),
   ];
 
   const openDrawer = () => {
@@ -75,39 +66,11 @@ export function InvitationHeader({
                 {item.label}
               </a>
             ))}
-            {memoriesEnabled ? (
-              <Link
-                href={`/w/${weddingSlug}/memories`}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#682536]/8 px-4 py-1.5 text-sm font-medium text-[#682536] transition-colors hover:bg-[#682536] hover:text-[#FFFDF9]"
-              >
-                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                Memories
-              </Link>
-            ) : null}
             <AmbientSoundToggle />
-            <button
-              type="button"
-              onClick={toggleReducedMotion}
-              aria-pressed={reducedMotion}
-              title={reducedMotion ? "Animations reduced" : "Reduce decorative motion"}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[#6E625B] hover:text-[#342522]"
-            >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {reducedMotion ? "Calm On" : "Calm"}
-            </button>
           </nav>
 
           <div className="flex items-center gap-1 md:hidden">
             <AmbientSoundToggle />
-            {memoriesEnabled ? (
-              <Link
-                href={`/w/${weddingSlug}/memories`}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#682536]/8 px-3.5 text-xs font-medium text-[#682536]"
-              >
-                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                Memories
-              </Link>
-            ) : null}
             <button
               type="button"
               onClick={openDrawer}
@@ -170,34 +133,11 @@ export function InvitationHeader({
                     </a>
                   </li>
                 ))}
-                {memoriesEnabled ? (
-                  <li className="pt-2">
-                    <Link
-                      href={`/w/${weddingSlug}/memories`}
-                      onClick={closeDrawer}
-                      className="flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#682536] px-4 text-sm font-medium text-[#FFF9F2]"
-                    >
-                      <Lock className="h-4 w-4" aria-hidden="true" />
-                      Open Private Memories
-                    </Link>
-                  </li>
-                ) : null}
               </ul>
             </nav>
           </div>
 
-          <div className="border-t border-[#E7D9C9] pt-4 space-y-3">
-            <button
-              type="button"
-              onClick={toggleReducedMotion}
-              aria-pressed={reducedMotion}
-              className="flex min-h-[44px] w-full items-center justify-between rounded-xl border border-[#E7D9C9] px-3.5 text-sm text-[#342522]"
-            >
-              <span>Reduce animations</span>
-              <span className="text-xs font-medium text-[#682536]">
-                {reducedMotion ? "On" : "Off"}
-              </span>
-            </button>
+          <div className="border-t border-[#E7D9C9] pt-4">
             <p className="text-center text-[11px] uppercase tracking-[0.2em] text-[#81746C]">
               Crafted by SHYN Creative Agency
             </p>

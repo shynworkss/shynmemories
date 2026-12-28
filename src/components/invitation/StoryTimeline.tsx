@@ -9,6 +9,7 @@ import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
 import { shynEase, shynMotion, shynViewportOnce } from "./animations/motion-presets";
 import { SectionReveal } from "./animations/SectionReveal";
 import { ImageReveal } from "./animations/ImageReveal";
+import { RestingButterfly } from "./GardenAtmosphere";
 
 export function StoryTimeline({
   storyIntro,
@@ -30,9 +31,9 @@ export function StoryTimeline({
   return (
     <section
       id="story"
-      className="border-b border-[#E7D9C9]/70 bg-[#FAF7F2] py-9 sm:py-14"
+      className="border-b border-[#E7D9C9]/70 bg-transparent py-9 sm:py-14"
     >
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+      <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6">
         <SectionReveal className="mx-auto max-w-2xl text-center">
           <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#81746C]">
             How It All Began
@@ -41,7 +42,14 @@ export function StoryTimeline({
             className="mt-1 pt-1 text-4xl font-normal leading-[1.18] text-[#342522] sm:text-5xl"
             style={{ fontFamily: "var(--font-script)" }}
           >
-            Our Story
+            <span className="relative inline-block">
+              Our Story
+              <RestingButterfly
+                tone="blush"
+                size="sm"
+                className="-top-3 -right-7 rotate-12"
+              />
+            </span>
           </h2>
           {storyIntro ? (
             <p className="mt-2 text-xs leading-relaxed text-[#6E625B] sm:text-sm">

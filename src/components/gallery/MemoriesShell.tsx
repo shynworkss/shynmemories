@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useClientOrigin } from "@/hooks/useClientOrigin";
 import {
   Heart,
   Download,
@@ -111,10 +112,10 @@ export function MemoriesShell({
     }
   };
 
-  const galleryUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/w/${wedding.slug}/memories`
-      : `/w/${wedding.slug}/memories`;
+  const origin = useClientOrigin("");
+  const galleryUrl = origin
+    ? `${origin}/w/${wedding.slug}/memories`
+    : `/w/${wedding.slug}/memories`;
 
   // Safe generic share text — NEVER embeds secret passcodes
   const safeWhatsappShare = `https://wa.me/?text=${encodeURIComponent(

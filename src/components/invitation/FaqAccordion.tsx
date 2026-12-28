@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type { FaqItem } from "@/types/wedding";
 import { BotanicalVineDivider } from "./BotanicalSway";
+import { RestingLeaf } from "./GardenAtmosphere";
 import { SectionReveal } from "./animations/SectionReveal";
 import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
 import { shynEase, shynMotion } from "./animations/motion-presets";
@@ -16,8 +17,8 @@ export function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
   if (faqs.length === 0) return null;
 
   return (
-    <section id="faqs" className="border-b border-[#E7D9C9]/70 bg-[#FAF7F2] py-10 sm:py-16">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+    <section id="faqs" className="border-b border-[#E7D9C9]/70 bg-transparent py-10 sm:py-16">
+      <div className="relative z-10 mx-auto max-w-3xl px-4 sm:px-6">
         <SectionReveal className="text-center">
           <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#81746C]">
             Helpful Details
@@ -31,7 +32,8 @@ export function FaqAccordion({ faqs }: { faqs: FaqItem[] }) {
           <BotanicalVineDivider />
         </SectionReveal>
 
-        <div className="mt-7 divide-y divide-[#E7D9C9] rounded-2xl border border-[#E7D9C9] bg-[#FFFDF9]/85">
+        <div className="relative z-10 mt-7 divide-y divide-[#E7D9C9] rounded-2xl border border-[#E7D9C9] bg-[#FFFDF9]">
+          <RestingLeaf size="sm" className="-top-3 right-5 rotate-12" />
           {faqs.map((faq) => {
             const isOpen = openId === faq.id;
             const panelId = `faq-panel-${faq.id}`;

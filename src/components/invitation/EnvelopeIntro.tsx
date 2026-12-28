@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
 import { shynEase } from "@/components/invitation/animations/motion-presets";
 import { FloatingPetals } from "@/components/invitation/animations/FloatingPetals";
+import { GardenAtmosphere, RestingButterfly, RestingLeaf } from "@/components/invitation/GardenAtmosphere";
 
 export function CoupleMonogramCrest({
   initials,
@@ -56,7 +57,7 @@ export function CoupleMonogramCrest({
   );
 }
 
-type EnvelopePhase = "sealed" | "opening" | "done";
+type EnvelopePhase = "sealed" | "opening" | "revealing" | "done";
 
 export function EnvelopeIntro({
   weddingSlug,
@@ -74,22 +75,32 @@ export function EnvelopeIntro({
   const { shouldAnimate, allowContinuous } = useShynMotionPreference();
   const [phase, setPhase] = useState<EnvelopePhase>("sealed");
   const sealBtnRef = useRef<HTMLButtonElement>(null);
+  const revealTimerRef = useRef<number | null>(null);
   const dismissTimerRef = useRef<number | null>(null);
   const storageKey = `shyn-opened-${weddingSlug}`;
 
-  const finishIntro = useCallback(() => {
+  const clearTimers = useCallback(() => {
+    if (revealTimerRef.current) {
+      window.clearTimeout(revealTimerRef.current);
+      revealTimerRef.current = null;
+    }
     if (dismissTimerRef.current) {
       window.clearTimeout(dismissTimerRef.current);
       dismissTimerRef.current = null;
     }
+  }, []);
+
+  const finishIntro = useCallback(() => {
+    clearTimers();
     try {
       window.sessionStorage.setItem(storageKey, "1");
       document.documentElement.dataset.shynSkipIntro = "true";
     } catch {
       // Ignore storage access errors cleanly
     }
+    window.dispatchEvent(new Event("shyn-intro-revealing"));
     setPhase("done");
-  }, [storageKey]);
+  }, [clearTimers, storageKey]);
 
   // Sync repeat-visit session state cleanly on mount without triggering SSR hydration mismatch
   useEffect(() => {
@@ -118,11 +129,7 @@ export function EnvelopeIntro({
   }, [storageKey]);
 
   // Clean up running timers if unmounted
-  useEffect(() => {
-    return () => {
-      if (dismissTimerRef.current) window.clearTimeout(dismissTimerRef.current);
-    };
-  }, []);
+  useEffect(() => clearTimers, [clearTimers]);
 
   // Escape key skips safely from anywhere during intro
   useEffect(() => {
@@ -145,13 +152,19 @@ export function EnvelopeIntro({
     }
 
     setPhase("opening");
-    // Coordinated ~1.75s envelope flap + card emergence + stagger text reveal before fade
+    // Stage 1 (0 -> 1.18s): flap unfolds & invitation card glides out of the pocket
+    // Stage 2 (1.18s -> 1.92s): envelope sinks away while card & backdrop dissolve seamlessly into hero
+    revealTimerRef.current = window.setTimeout(() => {
+      setPhase("revealing");
+      window.dispatchEvent(new Event("shyn-intro-revealing"));
+    }, 1180);
     dismissTimerRef.current = window.setTimeout(() => {
       finishIntro();
-    }, 1780);
+    }, 1920);
   };
 
-  const isOpening = phase === "opening";
+  const isOpening = phase === "opening" || phase === "revealing";
+  const isRevealing = phase === "revealing";
 
   return (
     <AnimatePresence
@@ -167,20 +180,24 @@ export function EnvelopeIntro({
           data-shyn-envelope-overlay="true"
           data-envelope-phase={phase}
           initial={shouldAnimate ? { opacity: 1 } : false}
-          animate={{ opacity: 1 }}
+          animate={{ opacity: isRevealing ? 0 : 1 }}
+          transition={{ duration: isRevealing ? 0.72 : 0.25, ease: shynEase }}
           exit={
             shouldAnimate
-              ? { opacity: 0, transition: { duration: 0.45, ease: shynEase } }
-              : { opacity: 0, transition: { duration: 0.08 } }
+              ? { opacity: 0, transition: { duration: 0.08 } }
+              : { opacity: 0, transition: { duration: 0.05 } }
           }
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#F5EDE1] px-4 py-6 text-center"
+          className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#F5EDE1] px-4 py-6 text-center ${
+            isRevealing ? "pointer-events-none" : ""
+          }`}
         >
-          {/* Soft ambient paper halo + delicate drifting watercolor petals */}
+          {/* Soft ambient paper halo + drifting butterflies, leaves, and petals behind the envelope */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(255,253,249,0.85),transparent_70%)]"
           />
-          <FloatingPetals variant="intro" active={allowContinuous && isOpening} className="fixed inset-0 z-20" />
+          <GardenAtmosphere contained className="z-10" />
+          <FloatingPetals variant="intro" active={allowContinuous && isOpening} className="fixed inset-0 z-15" />
 
           {/* Physical layered envelope stage */}
           <motion.div
@@ -189,32 +206,51 @@ export function EnvelopeIntro({
             }
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: shouldAnimate ? 0.55 : 0.08, ease: shynEase }}
-            className="relative w-full max-w-[330px] pt-20 pb-3 sm:max-w-[390px] sm:pt-24"
+            className="relative z-20 w-full max-w-[330px] pt-20 pb-3 sm:max-w-[390px] sm:pt-24"
             style={{ perspective: "1100px" }}
           >
             <div className="relative h-[205px] w-full sm:h-[245px]">
               {/* Layer 1: Envelope back panel + warm cotton lining */}
-              <div
+              <motion.div
                 aria-hidden="true"
+                initial={false}
+                animate={
+                  isRevealing
+                    ? { y: 44, opacity: 0, scale: 0.95 }
+                    : { y: 0, opacity: 1, scale: 1 }
+                }
+                transition={{ duration: shouldAnimate ? 0.56 : 0.08, ease: shynEase }}
                 className="absolute inset-0 z-10 rounded-2xl border border-[#D8C49B] bg-gradient-to-b from-[#EDE0CE] to-[#F4EAE0] shadow-[0_22px_50px_-14px_rgba(52,37,34,0.22)]"
               />
 
-              {/* Layer 2: Inner invitation letter sliding cleanly out of the envelope pocket */}
+              {/* Layer 2: Inner invitation letter sliding cleanly out of the envelope pocket, then blooming into hero */}
               <motion.div
                 data-envelope-letter="true"
                 initial={false}
                 animate={
-                  isOpening
-                    ? { y: -102, opacity: 1, scale: 1 }
-                    : { y: 8, opacity: 0.96, scale: 0.97 }
+                  isRevealing
+                    ? { y: -40, opacity: 0, scale: 1.08 }
+                    : isOpening
+                      ? { y: -108, opacity: 1, scale: 1.02 }
+                      : { y: 8, opacity: 0.96, scale: 0.97 }
                 }
                 transition={{
-                  duration: shouldAnimate ? 0.72 : 0.08,
-                  delay: isOpening && shouldAnimate ? 0.36 : 0,
+                  duration: isRevealing ? 0.68 : shouldAnimate ? 0.68 : 0.08,
+                  delay: !isRevealing && isOpening && shouldAnimate ? 0.24 : 0,
                   ease: shynEase,
                 }}
                 className="absolute inset-x-3 bottom-3 top-2 z-20 flex flex-col items-center justify-center rounded-xl border border-[#D8C49B] bg-[#FFFDF9] px-4 py-4 shadow-md ring-1 ring-[#D8C49B]/35 sm:inset-x-4"
               >
+                <RestingButterfly
+                  tone="blush"
+                  size="sm"
+                  className="-top-3.5 -right-2.5 rotate-12 sm:-top-4 sm:-right-3"
+                />
+                <RestingLeaf
+                  size="sm"
+                  flip
+                  className="-bottom-2 -left-2 rotate-12 sm:-bottom-2.5 sm:-left-2.5"
+                />
                 <motion.div
                   initial={false}
                   animate={isOpening ? { opacity: 1, y: 0 } : { opacity: 0.35, y: 6 }}
@@ -240,7 +276,14 @@ export function EnvelopeIntro({
                     className="mt-1 pt-0.5 text-4xl font-normal leading-[1.15] text-[#342522] sm:text-5xl"
                     style={{ fontFamily: "var(--font-script)" }}
                   >
-                    {coupleTitle}
+                    <span className="relative inline-block">
+                      {coupleTitle}
+                      <RestingButterfly
+                        tone="sage"
+                        size="sm"
+                        className="-top-3 -right-5 rotate-6"
+                      />
+                    </span>
                   </motion.h2>
 
                   <motion.div
@@ -265,8 +308,15 @@ export function EnvelopeIntro({
               </motion.div>
 
               {/* Layer 3: Front paper pocket with crisp V-fold seams hiding bottom of card (open top edge — no top border) */}
-              <div
+              <motion.div
                 aria-hidden="true"
+                initial={false}
+                animate={
+                  isRevealing
+                    ? { y: 44, opacity: 0, scale: 0.95 }
+                    : { y: 0, opacity: 1, scale: 1 }
+                }
+                transition={{ duration: shouldAnimate ? 0.56 : 0.08, ease: shynEase }}
                 className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-b-2xl border-x border-b border-[#D8C49B]/80"
               >
                 <svg
@@ -296,7 +346,7 @@ export function EnvelopeIntro({
                     </p>
                   ) : null}
                 </div>
-              </div>
+              </motion.div>
 
               {/* Layer 4: Top flap anchored at top edge — opens smoothly backward past letter */}
               <motion.div
@@ -304,13 +354,17 @@ export function EnvelopeIntro({
                 data-flap-state={isOpening ? "open" : "closed"}
                 initial={false}
                 animate={
-                  isOpening
-                    ? { rotateX: -168, zIndex: 15 }
-                    : { rotateX: 0, zIndex: 40 }
+                  isRevealing
+                    ? { rotateX: -168, zIndex: 15, y: 44, opacity: 0 }
+                    : isOpening
+                      ? { rotateX: -168, zIndex: 15, y: 0, opacity: 1 }
+                      : { rotateX: 0, zIndex: 40, y: 0, opacity: 1 }
                 }
                 transition={{
-                  rotateX: { duration: shouldAnimate ? 0.62 : 0.08, ease: shynEase },
-                  zIndex: { delay: isOpening ? 0.28 : 0 },
+                  rotateX: { duration: shouldAnimate ? 0.6 : 0.08, ease: shynEase },
+                  zIndex: { delay: isOpening ? 0.25 : 0 },
+                  y: { duration: 0.56, ease: shynEase },
+                  opacity: { duration: 0.45, ease: shynEase },
                 }}
                 style={{
                   transformOrigin: "top center",
@@ -381,7 +435,12 @@ export function EnvelopeIntro({
           </motion.div>
 
           {/* Instruction + always-available Skip action */}
-          <div className="relative z-50 mt-2 flex flex-col items-center gap-2">
+          <motion.div
+            initial={false}
+            animate={isRevealing ? { opacity: 0, y: 8 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.28, ease: shynEase }}
+            className="relative z-50 mt-2 flex flex-col items-center gap-2"
+          >
             <p className="text-xs font-medium tracking-wide text-[#682536]">
               {isOpening ? `Opening ${coupleTitle}'s invitation…` : "Tap the wax seal to open"}
             </p>
@@ -392,7 +451,7 @@ export function EnvelopeIntro({
             >
               Skip animation
             </button>
-          </div>
+          </motion.div>
         </motion.div>
       ) : null}
     </AnimatePresence>

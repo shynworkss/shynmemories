@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { CalendarPlus, MapPin, Camera } from "lucide-react";
+import { CalendarPlus, MapPin } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { WeddingEvent } from "@/types/wedding";
 import { buildGoogleCalendarEventUrl } from "@/lib/calendar/google";
@@ -28,12 +27,10 @@ function formatEventUpperDate(dateStr: string): string {
 export function EventSection({
   event,
   weddingSlug,
-  memoriesEnabled,
   index,
 }: {
   event: WeddingEvent;
   weddingSlug: string;
-  memoriesEnabled: boolean;
   index: number;
 }) {
   const prefersReduced = useReducedMotion();
@@ -147,15 +144,6 @@ export function EventSection({
                 <CalendarPlus className="h-3 w-3" aria-hidden="true" />
                 Google Calendar
               </a>
-              {memoriesEnabled && event.hasPublishedGallery ? (
-                <Link
-                  href={`/w/${weddingSlug}/memories/${event.slug}`}
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-[#3B4A2F] px-3 py-1 text-[11px] font-medium text-[#FFFDF9] hover:bg-[#2C3823] sm:min-h-[40px] sm:px-4 sm:text-xs"
-                >
-                  <Camera className="h-3 w-3" aria-hidden="true" />
-                  Photos
-                </Link>
-              ) : null}
             </div>
           </div>
         </div>

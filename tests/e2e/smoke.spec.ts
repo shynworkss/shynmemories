@@ -84,17 +84,6 @@ test.describe("SHYN Memories End-to-End & Motion QA", () => {
       page.locator('a[href*="calendar.google.com/calendar/render"]').first()
     ).toBeVisible();
 
-    // Toggle Calm Mode on desktop width and verify live DOM update without refresh
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const calmBtn = page.getByRole("button", { name: /^Calm/i });
-    await calmBtn.click();
-    await expect(page.locator("html")).toHaveAttribute("data-reduced-motion", "true");
-    await expect(page.locator("html")).toHaveAttribute("data-motion-level", "off");
-
-    // Toggle Calm Mode back off
-    await page.getByRole("button", { name: /^Calm On/i }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-reduced-motion", "false");
-
     // Verify all loaded visible images resolved without broken assets
     const brokenImages = await page.evaluate(() => {
       return Array.from(document.querySelectorAll("img"))

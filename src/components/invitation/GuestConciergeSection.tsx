@@ -21,13 +21,13 @@ export function GuestConciergeSection({
   if (stayOptions.length === 0 && conciergeServices.length === 0) return null;
 
   return (
-    <section className="relative overflow-hidden border-b border-[#E7D9C9]/70 bg-[#FAF7F2] py-10 sm:py-16">
+    <section className="relative overflow-hidden border-b border-[#E7D9C9]/70 bg-transparent py-10 sm:py-16">
       <BotanicalBranch
         side="left"
         variant="olive"
         className="absolute top-6 -left-6 h-28 w-24 opacity-40"
       />
-      <div className="mx-auto max-w-4xl space-y-12 px-4 sm:px-6 sm:space-y-16">
+      <div className="relative z-10 mx-auto max-w-4xl space-y-12 px-4 sm:px-6 sm:space-y-16">
         {/* Where to Stay */}
         {stayOptions.length > 0 ? (
           <SectionReveal className="text-center">
@@ -62,7 +62,7 @@ export function GuestConciergeSection({
                     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stay.name)}`;
                   return (
                     <StaggerItem key={stay.id}>
-                      <article className="rounded-2xl border border-[#E7D9C9]/60 bg-[#FFFDF9]/70 px-4 py-3 text-center sm:border-0 sm:bg-transparent sm:p-0">
+                      <article className="rounded-2xl border border-[#E7D9C9]/60 bg-[#FFFDF9] px-4 py-3 text-center sm:border-[#E7D9C9]/50 sm:bg-[#FFFDF9]/90 sm:p-4">
                         <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#342522]">
                           {stay.name}
                         </h3>

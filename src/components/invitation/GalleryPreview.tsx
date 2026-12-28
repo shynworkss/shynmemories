@@ -25,9 +25,9 @@ export function GalleryPreview({
   return (
     <section
       id="gallery-preview"
-      className="border-b border-[#E7D9C9]/70 bg-[#FAF7F2] py-10 sm:py-16"
+      className="border-b border-[#E7D9C9]/70 bg-transparent py-10 sm:py-16"
     >
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+      <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6">
         <SectionReveal className="mx-auto max-w-2xl text-center">
           <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#81746C]">
             Digital Keepsake Album

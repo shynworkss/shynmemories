@@ -1,21 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { Share2, CalendarPlus, Lock } from "lucide-react";
+import { Share2, CalendarPlus } from "lucide-react";
 import { motion } from "motion/react";
 import type { PublicWeddingData } from "@/types/wedding";
 import { buildGoogleCalendarBundleUrl } from "@/lib/calendar/google";
 import { BotanicalVineDivider } from "./BotanicalSway";
 import { CoupleMonogramCrest } from "./EnvelopeIntro";
 import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
+import { useClientOrigin } from "@/hooks/useClientOrigin";
 import { shynEase, shynMotion, shynViewportOnce } from "./animations/motion-presets";
 
 export function ThankYouFooter({ wedding }: { wedding: PublicWeddingData }) {
   const { shouldAnimate, level } = useShynMotionPreference();
-  const appUrl =
-    typeof window !== "undefined"
-      ? window.location.origin
-      : process.env.NEXT_PUBLIC_APP_URL || "";
+  const appUrl = useClientOrigin(process.env.NEXT_PUBLIC_APP_URL || "");
 
   const invitationUrl = `${appUrl}/w/${wedding.slug}`;
   const whatsappText = encodeURIComponent(
@@ -27,8 +25,8 @@ export function ThankYouFooter({ wedding }: { wedding: PublicWeddingData }) {
   });
 
   return (
-    <footer className="bg-[#FAF7F2] pt-14 pb-12 sm:pt-20">
-      <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+    <footer className="bg-transparent pt-14 pb-12 sm:pt-20">
+      <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6">
         <motion.div
           initial={
             !shouldAnimate
@@ -95,16 +93,6 @@ export function ThankYouFooter({ wedding }: { wedding: PublicWeddingData }) {
             <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
             Add to Google Calendar
           </a>
-
-          {wedding.memoriesEnabled ? (
-            <Link
-              href={`/w/${wedding.slug}/memories`}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#682536]/30 bg-[#FFFDF9] px-5 py-2 text-xs font-medium text-[#682536] transition-colors hover:bg-[#682536] hover:text-[#FFFDF9]"
-            >
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              Memories Vault
-            </Link>
-          ) : null}
         </div>
 
         <div className="mt-14 border-t border-[#E7D9C9] pt-8">

@@ -11,6 +11,7 @@ import {
   formatVenueFullAddress,
 } from "@/lib/maps/directions";
 import { BotanicalVineDivider } from "@/components/invitation/BotanicalSway";
+import { RestingButterfly } from "@/components/invitation/GardenAtmosphere";
 import { SectionReveal } from "@/components/invitation/animations/SectionReveal";
 import { shynEase, shynViewportOnce } from "@/components/invitation/animations/motion-presets";
 import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
@@ -75,8 +76,8 @@ export function VenueSection({ venues }: { venues: VenueRecord[] }) {
   }
 
   return (
-    <section id="venue" className="border-b border-[#E7D9C9]/70 bg-[#FAF7F2] py-10 sm:py-16">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+    <section id="venue" className="border-b border-[#E7D9C9]/70 bg-transparent py-10 sm:py-16">
+      <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6">
         <SectionReveal className="mx-auto max-w-2xl text-center">
           <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#81746C]">
             Plan Your Arrival
@@ -109,9 +110,14 @@ export function VenueSection({ venues }: { venues: VenueRecord[] }) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={shynViewportOnce}
                 transition={{ duration: 0.55, ease: shynEase }}
-                className="overflow-hidden rounded-3xl border border-[#E7D9C9] bg-[#FFFDF9] shadow-xs"
+                className="relative z-10 rounded-3xl border border-[#E7D9C9] bg-[#FFFDF9] shadow-xs"
               >
-                <div className="grid md:grid-cols-12">
+                <RestingButterfly
+                  tone="sage"
+                  size="md"
+                  className="-top-4 right-6 rotate-12"
+                />
+                <div className="grid overflow-hidden rounded-3xl md:grid-cols-12">
                   <div className="p-5 sm:p-7 md:col-span-6">
                     <div className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#B4935A]">
                       <motion.span

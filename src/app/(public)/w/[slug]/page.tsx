@@ -7,14 +7,12 @@ import {
 import { InvitationHeader } from "@/components/invitation/InvitationHeader";
 import { HeroInvitation } from "@/components/invitation/HeroInvitation";
 import { EnvelopeIntro } from "@/components/invitation/EnvelopeIntro";
+import { GardenAtmosphere } from "@/components/invitation/GardenAtmosphere";
 import { MotionPreferenceProvider } from "@/components/invitation/animations/MotionPreferenceProvider";
 import { StoryTimeline } from "@/components/invitation/StoryTimeline";
 import { CelebrationsExperience } from "@/components/events/CelebrationsExperience";
 import { VenueSection } from "@/components/maps/VenueSection";
-import { GuestConciergeSection } from "@/components/invitation/GuestConciergeSection";
-import { GalleryPreview } from "@/components/invitation/GalleryPreview";
 import { RsvpAndBlessingsSection } from "@/components/invitation/RsvpAndBlessingsSection";
-import { FaqAccordion } from "@/components/invitation/FaqAccordion";
 import { ThankYouFooter } from "@/components/invitation/ThankYouFooter";
 import { ScrollProgressRibbon } from "@/components/invitation/BotanicalSway";
 import { MobileQuickJump } from "@/components/invitation/MobileQuickJump";
@@ -103,7 +101,6 @@ export default async function PublicWeddingPage({
     (Boolean(wedding.storyIntro) || wedding.storyEntries.length > 0);
 
   const hasSchedule = wedding.scheduleItems.length > 0;
-  const hasFaqs = wedding.themeConfig.showFaqsSection && wedding.faqs.length > 0;
   const monogramText = `${wedding.coupleNameOne.trim().charAt(0).toUpperCase() || "S"} & ${wedding.coupleNameTwo.trim().charAt(0).toUpperCase() || "M"}`;
   const envelopeDateLabel = formatEnvelopeDate(wedding.weddingDate, wedding.timezone);
   const initialBlessings = await getPublicBlessingsForWedding(wedding.id);
@@ -118,7 +115,8 @@ export default async function PublicWeddingPage({
           )})==="1";document.documentElement.dataset.shynSkipIntro=s?"true":"false";}catch{}`,
         }}
       />
-      <div className="min-h-dvh shyn-paper-surface pb-16 md:pb-0">
+      <div className="relative isolate min-h-dvh shyn-paper-surface pb-16 md:pb-0">
+        <GardenAtmosphere />
         <EnvelopeIntro
         weddingSlug={wedding.slug}
         coupleTitle={wedding.displayTitle}
@@ -130,10 +128,8 @@ export default async function PublicWeddingPage({
       <InvitationHeader
         weddingSlug={wedding.slug}
         coupleTitle={wedding.displayTitle}
-        memoriesEnabled={wedding.memoriesEnabled}
         showStory={showStory}
         hasSchedule={hasSchedule}
-        hasFaqs={hasFaqs}
       />
 
       <main id="main-invitation" tabIndex={-1}>
@@ -152,25 +148,10 @@ export default async function PublicWeddingPage({
           events={wedding.events}
           scheduleItems={wedding.scheduleItems}
           weddingSlug={wedding.slug}
-          memoriesEnabled={wedding.memoriesEnabled}
           timezone={wedding.timezone}
         />
 
         <VenueSection venues={wedding.venues} />
-
-        <GuestConciergeSection
-          stayOptions={wedding.stayOptions}
-          conciergeServices={wedding.conciergeServices}
-        />
-
-        {wedding.themeConfig.showGalleryPreview ? (
-          <GalleryPreview
-            weddingSlug={wedding.slug}
-            coupleTitle={wedding.displayTitle}
-            memoriesEnabled={wedding.memoriesEnabled}
-            previewItems={wedding.galleryPreviewItems}
-          />
-        ) : null}
 
         <RsvpAndBlessingsSection
           weddingSlug={wedding.slug}
@@ -181,14 +162,12 @@ export default async function PublicWeddingPage({
           initialGuestName={guestName}
           initialBlessings={initialBlessings}
         />
-
-        {hasFaqs ? <FaqAccordion faqs={wedding.faqs} /> : null}
       </main>
 
       <ThankYouFooter wedding={wedding} />
-
-      <MobileQuickJump showStory={showStory} />
     </div>
+
+    <MobileQuickJump showStory={showStory} />
     </MotionPreferenceProvider>
   );
 }

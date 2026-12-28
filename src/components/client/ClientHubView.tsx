@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useClientOrigin } from "@/hooks/useClientOrigin";
 import {
   Check,
   Copy,
@@ -59,10 +60,10 @@ export function ClientHubView({
     return true;
   });
 
-  const invitationUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/w/${wedding.slug}`
-      : `/w/${wedding.slug}`;
+  const origin = useClientOrigin("");
+  const invitationUrl = origin
+    ? `${origin}/w/${wedding.slug}`
+    : `/w/${wedding.slug}`;
 
   const trimmedPersonalGuest = personalGuestName.trim();
   const personalizedInvitationUrl = trimmedPersonalGuest

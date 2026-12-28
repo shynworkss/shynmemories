@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, CalendarPlus, Camera, MapPin } from "lucide-react";
+import { CalendarPlus, MapPin } from "lucide-react";
 import { motion } from "motion/react";
 import type { EventType, WeddingEvent } from "@/types/wedding";
 import { buildGoogleCalendarEventUrl } from "@/lib/calendar/google";
 import { formatTime12 } from "@/lib/utils/format-time";
 import { BotanicalBranch } from "@/components/invitation/BotanicalSway";
+import { RestingButterfly, RestingLeaf } from "@/components/invitation/GardenAtmosphere";
 import { ImageReveal } from "@/components/invitation/animations/ImageReveal";
 import { shynEase, shynMotion, shynViewportOnce } from "@/components/invitation/animations/motion-presets";
 import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
@@ -82,15 +82,11 @@ const EVENT_ORNAMENT_META: Record<
 export function AnimatedEventCard({
   event,
   index,
-  weddingSlug,
   coupleTitle,
-  memoriesEnabled,
 }: {
   event: WeddingEvent;
   index: number;
-  weddingSlug: string;
   coupleTitle: string;
-  memoriesEnabled: boolean;
 }) {
   const { shouldAnimate, allowContinuous, level } = useShynMotionPreference();
   const isImageLeft = index % 2 === 0;
@@ -134,8 +130,20 @@ export function AnimatedEventCard({
           ease: shynEase,
         }}
         whileTap={shouldAnimate ? { scale: 0.99 } : undefined}
-        className="group relative rounded-3xl border border-[#E7D9C9]/80 bg-[#FFFDF9]/85 px-4 py-5 shadow-2xs transition-[transform,border-color,box-shadow] duration-300 sm:px-7 sm:py-6 md:hover:-translate-y-1 md:hover:border-[#B4935A] md:hover:shadow-[0_16px_32px_-16px_rgba(104,37,54,0.16)]"
+        className="group relative z-10 rounded-3xl border border-[#E7D9C9]/80 bg-[#FFFDF9] px-4 py-5 shadow-2xs transition-[transform,border-color,box-shadow] duration-300 sm:px-7 sm:py-6 md:hover:-translate-y-1 md:hover:border-[#B4935A] md:hover:shadow-[0_16px_32px_-16px_rgba(104,37,54,0.16)]"
       >
+        {index % 2 === 0 ? (
+          <RestingButterfly
+            tone={index % 4 === 0 ? "blush" : "sage"}
+            size="md"
+            className="-top-4 right-5 rotate-12 sm:-top-5 sm:right-7"
+          />
+        ) : (
+          <RestingLeaf
+            size="md"
+            className="-top-4 right-5 rotate-12 sm:-top-5 sm:right-7"
+          />
+        )}
         {/* Subtle event-type dot positioned cleanly inside card corner away from title text */}
         <span
           aria-hidden="true"
@@ -241,19 +249,6 @@ export function AnimatedEventCard({
                 <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Google Calendar</span>
               </a>
-              {memoriesEnabled && event.hasPublishedGallery ? (
-                <Link
-                  href={`/w/${weddingSlug}/memories/${event.slug}`}
-                  className="group/btn inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#3B4A2F] px-4 py-1.5 text-xs font-medium text-[#FFFDF9] transition-colors hover:bg-[#2C3823]"
-                >
-                  <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Photos</span>
-                  <ArrowRight
-                    className="h-3 w-3 transition-transform duration-200 md:group-hover/btn:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-              ) : null}
             </div>
           </div>
         </div>

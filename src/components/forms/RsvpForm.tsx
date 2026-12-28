@@ -12,6 +12,7 @@ import {
 } from "@/lib/calendar/google";
 import { BotanicalVineDivider } from "@/components/invitation/BotanicalSway";
 import { CoupleMonogramCrest } from "@/components/invitation/EnvelopeIntro";
+import { RestingButterfly, RestingLeaf } from "@/components/invitation/GardenAtmosphere";
 import { SectionReveal } from "@/components/invitation/animations/SectionReveal";
 import type { PublicBlessingNote } from "@/components/invitation/BlessingsWall";
 
@@ -157,8 +158,8 @@ export function RsvpForm({
 
   if (!rsvpConfig.enabled || deadlinePassed) {
     return (
-      <section id="rsvp" className="border-b border-[#E7D9C9] bg-[#F8F0E7] py-16 sm:py-24">
-        <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
+      <section id="rsvp" className="border-b border-[#E7D9C9] bg-[#F8F0E7]/50 py-16 sm:py-24">
+        <div className="relative z-10 mx-auto max-w-2xl px-4 text-center sm:px-6">
           <h2
             className="text-4xl font-normal text-[#342522]"
             style={{ fontFamily: "var(--font-script)" }}
@@ -177,8 +178,8 @@ export function RsvpForm({
   }
 
   return (
-    <section id="rsvp" className="border-b border-[#E7D9C9]/70 bg-[#FAF7F2] py-10 sm:py-16">
-      <div className="mx-auto max-w-2xl px-4 sm:px-6">
+    <section id="rsvp" className="border-b border-[#E7D9C9]/70 bg-transparent py-10 sm:py-16">
+      <div className="relative z-10 mx-auto max-w-2xl px-4 sm:px-6">
         <SectionReveal className="text-center">
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-[#81746C]">
             Kindly Respond
@@ -196,7 +197,17 @@ export function RsvpForm({
           </p>
         </SectionReveal>
 
-        <SectionReveal delay={0.08} className="mt-8 rounded-3xl border border-[#D8C49B] bg-[#FFF9F2] p-6 ring-1 ring-[#D8C49B]/45 ring-offset-4 ring-offset-[#FAF7F2] shadow-xs sm:p-8">
+        <SectionReveal delay={0.08} className="relative z-10 mt-8 rounded-3xl border border-[#D8C49B] bg-[#FFF9F2] p-6 ring-1 ring-[#D8C49B]/45 ring-offset-4 ring-offset-[#FAF7F2] shadow-xs sm:p-8">
+          <RestingButterfly
+            tone="wine"
+            size="md"
+            className="-top-4 right-6 rotate-12"
+          />
+          <RestingLeaf
+            size="sm"
+            flip
+            className="-bottom-3 -left-2 rotate-12"
+          />
           {monogramText ? (
             <div className="mb-5 flex justify-center">
               <CoupleMonogramCrest initials={monogramText} size="sm" />

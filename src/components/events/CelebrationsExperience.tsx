@@ -5,6 +5,7 @@ import type { ScheduleItem, WeddingEvent } from "@/types/wedding";
 import { buildGoogleCalendarBundleUrl } from "@/lib/calendar/google";
 import { formatTime12 } from "@/lib/utils/format-time";
 import { BotanicalVineDivider } from "@/components/invitation/BotanicalSway";
+import { RestingButterfly, RestingLeaf } from "@/components/invitation/GardenAtmosphere";
 import { SectionReveal } from "@/components/invitation/animations/SectionReveal";
 import { StaggerGroup, StaggerItem } from "@/components/invitation/animations/StaggerGroup";
 import { AnimatedEventCard } from "./AnimatedEventCard";
@@ -31,13 +32,11 @@ export function CelebrationsExperience({
   events,
   scheduleItems,
   weddingSlug,
-  memoriesEnabled,
   timezone,
 }: {
   events: WeddingEvent[];
   scheduleItems: ScheduleItem[];
   weddingSlug: string;
-  memoriesEnabled: boolean;
   timezone: string;
 }) {
   if (events.length === 0) return null;
@@ -68,9 +67,9 @@ export function CelebrationsExperience({
   return (
     <section
       id="celebrations"
-      className="relative overflow-hidden border-b border-[#E7D9C9]/70 bg-[#FAF7F2] py-9 sm:py-14"
+      className="relative overflow-hidden border-b border-[#E7D9C9]/70 bg-transparent py-9 sm:py-14"
     >
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+      <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6">
         {/* Unified Celebrations & Schedule Header */}
         <SectionReveal className="text-center">
           <div id="schedule">
@@ -81,7 +80,14 @@ export function CelebrationsExperience({
               className="mt-1 pt-1 text-4xl font-normal leading-[1.18] text-[#342522] sm:text-5xl"
               style={{ fontFamily: "var(--font-script)" }}
             >
-              The Celebrations
+              <span className="relative inline-block">
+                The Celebrations
+                <RestingButterfly
+                  tone="wine"
+                  size="sm"
+                  className="-top-3 -right-7 rotate-12"
+                />
+              </span>
             </h2>
 
             <BotanicalVineDivider />
@@ -89,8 +95,12 @@ export function CelebrationsExperience({
             {/* Clean responsive itinerary table with staggered day reveals */}
             <StaggerGroup
               stagger={0.08}
-              className="mx-auto mt-4 max-w-xl divide-y divide-[#E7D9C9]/80 rounded-2xl border border-[#E7D9C9] bg-[#FFFDF9]/80 px-4 py-1 text-left shadow-2xs sm:px-6"
+              className="relative mx-auto mt-4 max-w-xl divide-y divide-[#E7D9C9]/80 rounded-2xl border border-[#E7D9C9] bg-[#FFFDF9] px-4 py-1 text-left shadow-2xs sm:px-6"
             >
+              <RestingLeaf
+                size="sm"
+                className="-top-3 -left-2 -rotate-12"
+              />
               {Array.from(dayGroups.entries()).map(([dayLabel, dayEvents]) => (
                 <StaggerItem key={dayLabel}>
                   <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-baseline sm:justify-between">
@@ -144,9 +154,7 @@ export function CelebrationsExperience({
               key={event.id}
               event={event}
               index={index}
-              weddingSlug={weddingSlug}
               coupleTitle={coupleTitle}
-              memoriesEnabled={memoriesEnabled}
             />
           ))}
         </div>

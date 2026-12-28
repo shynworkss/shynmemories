@@ -77,8 +77,8 @@ export function EventScheduleTimeline({
   }
 
   return (
-    <section id="schedule" className="border-b border-[#E7D9C9]/70 bg-[#FFFDF9] py-10 sm:py-16">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+    <section id="schedule" className="border-b border-[#E7D9C9]/70 bg-[#FFFDF9]/50 py-10 sm:py-16">
+      <div className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6">
         <div className="text-center">
           <p className="text-xs font-medium uppercase tracking-[0.24em] text-[#81746C]">
             Order of Events

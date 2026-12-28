@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useScroll, useTransform } from "motion/react";
 import type { PublicWeddingData } from "@/types/wedding";
 import { CountdownTimer } from "./CountdownTimer";
 import { BotanicalBranch } from "./BotanicalSway";
 import { FlyingBirds } from "./animations/FlyingBirds";
 import { FloatingPetals } from "./animations/FloatingPetals";
+import { RestingButterfly, RestingLeaf } from "./GardenAtmosphere";
 import { useShynMotionPreference } from "@/hooks/useShynMotionPreference";
 import { shynEase } from "./animations/motion-presets";
 
@@ -36,7 +37,14 @@ export function HeroInvitation({
   const { shouldAnimate, allowContinuous, level } = useShynMotionPreference(
     wedding.themeConfig.animationIntensity
   );
+  const [landingBloom, setLandingBloom] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const onReveal = () => setLandingBloom(true);
+    window.addEventListener("shyn-intro-revealing", onReveal, { once: true });
+    return () => window.removeEventListener("shyn-intro-revealing", onReveal);
+  }, []);
   const heroInView = useInView(sectionRef, { amount: 0.1 });
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -56,7 +64,7 @@ export function HeroInvitation({
     <section
       ref={sectionRef}
       id="home"
-      className="relative overflow-hidden border-b border-[#E7D9C9]/70 bg-[#FAF7F2] pt-2 pb-10 sm:pt-6 sm:pb-14"
+      className="relative overflow-hidden border-b border-[#E7D9C9]/70 bg-transparent pt-2 pb-10 sm:pt-6 sm:pb-14"
     >
       {/* Parallax-only outer wrappers separated from child CSS sway (zero transform conflict) */}
       <motion.div
@@ -81,7 +89,12 @@ export function HeroInvitation({
         className="pointer-events-none absolute inset-x-0 top-0 mx-auto h-72 max-w-4xl"
       />
 
-      <div className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6">
+      <motion.div
+        initial={false}
+        animate={shouldAnimate && landingBloom ? { scale: [0.98, 1] } : { scale: 1 }}
+        transition={{ duration: shouldAnimate ? 0.72 : 0.1, ease: shynEase }}
+        className="relative z-10 mx-auto max-w-3xl px-4 text-center sm:px-6"
+      >
         {/* Scroll parallax outer container -> distinct CSS breathe child container */}
         <motion.div
           style={{ y: archY, scale: archScale }}
@@ -131,9 +144,20 @@ export function HeroInvitation({
             className="mt-1 pt-1 text-5xl font-normal leading-[1.15] text-[#342522] sm:text-7xl"
             style={{ fontFamily: "var(--font-script)" }}
           >
-            {wedding.coupleNameOne}{" "}
-            <span className="text-[#682536]">&amp;</span>{" "}
-            {wedding.coupleNameTwo}
+            <span className="relative inline-block">
+              <RestingLeaf
+                size="sm"
+                className="bottom-1 -left-5 -rotate-12 sm:-left-7"
+              />
+              {wedding.coupleNameOne}{" "}
+              <span className="text-[#682536]">&amp;</span>{" "}
+              {wedding.coupleNameTwo}
+              <RestingButterfly
+                tone="blush"
+                size="md"
+                className="-top-4 -right-6 rotate-12 sm:-top-5 sm:-right-9"
+              />
+            </span>
           </motion.h1>
 
           <motion.div
@@ -187,7 +211,7 @@ export function HeroInvitation({
             </a>
           </motion.div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }
