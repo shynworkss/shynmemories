@@ -108,7 +108,7 @@ export default async function PublicWeddingPage({
   const initialBlessings = await getPublicBlessingsForWedding(wedding.id);
 
   return (
-    <div className="min-h-dvh shyn-paper-surface pb-16 md:pb-0">
+    <div className="relative isolate min-h-dvh shyn-paper-surface pb-16 md:pb-0">
       <GardenAtmosphere enabled={wedding.themeConfig.animationIntensity !== "reduced"} />
       <EnvelopeIntro
         weddingSlug={wedding.slug}
