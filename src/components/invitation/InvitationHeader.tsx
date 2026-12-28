@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
-import { Menu, X, Sparkles, Lock } from "lucide-react";
+import { Menu, X, Sparkles } from "lucide-react";
 import { ShynWordmark } from "./ShynWordmark";
 import { AmbientSoundToggle } from "./AmbientSoundToggle";
 
@@ -31,14 +30,12 @@ interface NavItem {
 export function InvitationHeader({
   weddingSlug,
   coupleTitle,
-  memoriesEnabled,
   showStory,
   hasSchedule,
   hasFaqs,
 }: {
   weddingSlug: string;
   coupleTitle: string;
-  memoriesEnabled: boolean;
   showStory: boolean;
   hasSchedule: boolean;
   hasFaqs: boolean;
@@ -104,15 +101,6 @@ export function InvitationHeader({
                 {item.label}
               </a>
             ))}
-            {memoriesEnabled ? (
-              <Link
-                href={`/w/${weddingSlug}/memories`}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#682536]/8 px-4 py-1.5 text-sm font-medium text-[#682536] transition-colors hover:bg-[#682536] hover:text-[#FFFDF9]"
-              >
-                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                Memories
-              </Link>
-            ) : null}
             <AmbientSoundToggle />
             <button
               type="button"
@@ -128,15 +116,6 @@ export function InvitationHeader({
 
           <div className="flex items-center gap-1 md:hidden">
             <AmbientSoundToggle />
-            {memoriesEnabled ? (
-              <Link
-                href={`/w/${weddingSlug}/memories`}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#682536]/8 px-3.5 text-xs font-medium text-[#682536]"
-              >
-                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                Memories
-              </Link>
-            ) : null}
             <button
               type="button"
               onClick={openDrawer}
@@ -199,18 +178,6 @@ export function InvitationHeader({
                     </a>
                   </li>
                 ))}
-                {memoriesEnabled ? (
-                  <li className="pt-2">
-                    <Link
-                      href={`/w/${weddingSlug}/memories`}
-                      onClick={closeDrawer}
-                      className="flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#682536] px-4 text-sm font-medium text-[#FFF9F2]"
-                    >
-                      <Lock className="h-4 w-4" aria-hidden="true" />
-                      Open Private Memories
-                    </Link>
-                  </li>
-                ) : null}
               </ul>
             </nav>
           </div>
