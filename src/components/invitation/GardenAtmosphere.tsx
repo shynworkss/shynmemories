@@ -40,7 +40,9 @@ function Butterfly() {
   );
 }
 
-export function GardenAtmosphere() {
+export function GardenAtmosphere({ enabled = true }: { enabled?: boolean }) {
+  if (!enabled) return null;
+
   return (
     <div className="shyn-garden-atmosphere" aria-hidden="true">
       <div className="shyn-garden-atmosphere__butterflies">
