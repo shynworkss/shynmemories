@@ -243,6 +243,7 @@ export async function getPublicWeddingBySlug(
         .map((g) => String(g.event_id))
     );
 
+    const nowMs = Date.now();
     const events: WeddingEvent[] = (eventRows || []).map((e) => ({
       id: String(e.id),
       weddingId,
@@ -266,7 +267,9 @@ export async function getPublicWeddingBySlug(
       },
       sortOrder: Number(e.sort_order ?? 0),
       isVisible: Boolean(e.is_visible),
-      hasPublishedGallery: publishedEventGalleryIds.has(String(e.id)),
+      hasPublishedGallery:
+        publishedEventGalleryIds.has(String(e.id)) &&
+        new Date(`${String(e.event_date)}T00:00:00`).getTime() <= nowMs,
     }));
 
     const storyEntries = (storyRows || []).map((s) => ({
@@ -354,6 +357,7 @@ export async function getPublicWeddingBySlug(
       .map((g) => g.eventId as string)
   );
 
+  const nowMs = Date.now();
   return {
     ...wedding,
     storyEntries: wedding.storyEntries.filter((s) => s.isVisible).sort((a, b) => a.sortOrder - b.sortOrder),
@@ -363,7 +367,9 @@ export async function getPublicWeddingBySlug(
       .map((e) => ({
         ...e,
         venue: e.venueId ? venueMap.get(e.venueId) ?? null : null,
-        hasPublishedGallery: publishedEventGalleryIds.has(e.id),
+        hasPublishedGallery:
+          publishedEventGalleryIds.has(e.id) &&
+          new Date(`${e.eventDate}T00:00:00`).getTime() <= nowMs,
       })),
     scheduleItems: wedding.scheduleItems
       .filter((s) => s.isVisible)
